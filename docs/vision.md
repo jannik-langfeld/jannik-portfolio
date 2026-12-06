@@ -8,3 +8,8 @@ Engineering portfolio that demonstrates skill instead of claiming it. Premium hy
 - **Recruiter fast lane:** CV PDF and contact always one click away; a 30-second overview on the home page. The interactive timeline is optional.
 - Spencer (= the "Cyberpunk Kettcar", one project) leads; LEGO Mindstorms is the prologue. About page separate from Career (#7). Career facts only once supplied by Jannik.
 - Full concept: https://claude.ai/artifact/4hAtPiU3wje9YGgRQeYfQC
+
+## Personality & project identity (owner direction)
+- Write public copy in Jannik's first-person voice (I/me; we/our for shared work, especially Spencer with his father), in natural DE/EN. No third-person owner reports or AI/project-management language. Be honest about contributions and facts.
+- Tone: optimistic, curious, humorous, proactive, authentic and eager to improve things. Use occasional witty/self-deprecating microcopy, not forced jokes; credible for employers and enjoyable for friends. Draft personal claims for owner approval.
+- Shared site identity (navigation, typography, spacing, motion language); each project has its own theme tokens derived from actual materials, colors and lighting. Spencer: blue/red with purple underglow accents. Other palettes are provisional until assets reviewed. Allow smooth theme transitions between projects, maintain accessible contrast. Creative proposals welcome.
