@@ -2,7 +2,7 @@
 Read the latest remote version before every portfolio request. Keep <= 350 tokens; replace stale entries, link details rather than duplicating them. This is a live coordination snapshot, not a changelog.
 
 ## Active priorities
-- Shared roadmap: #8. Visual ambition first; save AI tokens, not effects.
+- Roadmap #8: lifelong portfolio, working previews over concepts; save AI tokens, not effects. ChatGPT coordinates owner check-ins (docs/vision.md).
 - Spencer = Cyberpunk Kettcar; flagship, available for new capture (#4, #7).
 - About + father–son story: #11. First-person, upbeat humorous voice; project-specific palettes (Spencer blue/red/purple): docs/vision.md.
 - Drive raw media + incremental indexing: #3, #6; access pending verification.
