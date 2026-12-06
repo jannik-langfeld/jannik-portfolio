@@ -13,10 +13,10 @@ if (story && canvas && sceneEl) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
     const model = new THREE.Group(); scene.add(model);
-    const metal = new THREE.MeshStandardMaterial({ color: 0x9caea9, metalness: .8, roughness: .32 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0x6485a6, metalness: .8, roughness: .32 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x141d1d, metalness: .55, roughness: .48 });
-    const body = new THREE.MeshPhysicalMaterial({ color: 0x738b82, metalness: .72, roughness: .27, transparent: true, opacity: .9, side: THREE.DoubleSide });
-    const glow = new THREE.MeshStandardMaterial({ color: 0x8bfbd2, emissive: 0x4edda7, emissiveIntensity: 1.6 });
+    const body = new THREE.MeshPhysicalMaterial({ color: 0xc9221e, metalness: .72, roughness: .27, transparent: true, opacity: .9, side: THREE.DoubleSide });
+    const glow = new THREE.MeshStandardMaterial({ color: 0x91deff, emissive: 0x458cff, emissiveIntensity: 1.6 });
     const groups: {group: THREE.Group; offset: THREE.Vector3}[] = [];
     function part(offset: [number,number,number]) { const group = new THREE.Group(); model.add(group); groups.push({group,offset:new THREE.Vector3(...offset)}); return group; }
     function box(g: THREE.Group, size: [number,number,number], pos: [number,number,number], mat: THREE.Material, rotation = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat); m.position.set(...pos); m.rotation.z=rotation; g.add(m); return m; }
@@ -31,7 +31,7 @@ if (story && canvas && sceneEl) {
     box(shell,[1.15,.16,1.18],[1.08,.72,0],body,-.12); box(shell,[.65,.18,1.22],[-1.28,.72,0],body,.12);
     for(const z of [-.68,.68]) box(shell,[1.7,.17,.14],[-.05,.64,z],body);
     const cabin=part([0,.85,0]);
-    box(cabin,[.65,.12,.68],[-.35,.61,0],dark); box(cabin,[.12,.8,.68],[-.68,1.0,0],dark,-.18);
+    box(cabin,[.65,.12,.68],[-.35,.61,0],body); box(cabin,[.12,.8,.68],[-.68,1.0,0],body,-.18);
     bar(cabin,new THREE.Vector3(.55,.45,0),new THREE.Vector3(.8,1.12,0),.035,metal);
     const steering=new THREE.Mesh(new THREE.TorusGeometry(.24,.025,10,40),metal);steering.position.set(.82,1.1,0); steering.rotation.y=Math.PI/2;steering.rotation.z=.3;cabin.add(steering);
     const system=part([0,.45,0]);box(system,[.72,.24,.65],[.28,.5,0],dark); for(let z=-.24;z<=.24;z+=.12) box(system,[.58,.025,.025],[.28,.64,z],glow);
