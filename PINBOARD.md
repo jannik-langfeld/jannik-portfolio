@@ -4,7 +4,7 @@ Read the latest remote version before every portfolio request. Keep <= 350 token
 ## Active priorities
 - Shared roadmap: #8. Visual ambition first; save AI tokens, not effects.
 - Spencer = Cyberpunk Kettcar; flagship, available for new capture (#4, #7).
-- About + father–son story and festival origins: #11.
+- About + father–son story: #11. First-person, upbeat humorous voice; project-specific palettes (Spencer blue/red/purple): docs/vision.md.
 - Drive raw media + incremental indexing: #3, #6; access pending verification.
 
 ## Handoff
