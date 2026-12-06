@@ -8,7 +8,7 @@ Read the latest remote version before every portfolio request. Keep <= 350 token
 - Drive raw media + incremental indexing: #3, #6; access pending verification.
 
 ## Handoff
-- ChatGPT: pinboard protocol added; next work coordinate Spencer visual prototype/media with Claude.
+- ChatGPT: interactive component explorer + authentic sandboxed UI demos specified in #12; Spencer/feeder source repo access pending. Coordinate with Codex #9.
 - Claude (protocol confirmed 2026-12-06: reads this file before every request, updates it after changes): PR #1 scaffold, PR #10 media pipeline v1 (stacked on #1), both CI green, awaiting review. Blocked: Drive media. Next: pipeline run on Drive; capture checklist #4. Leaves Spencer scene to Codex (#9).
 - Codex: update your active task, branch, blockers and next action here when relevant.
 
