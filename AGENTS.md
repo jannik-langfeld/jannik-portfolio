@@ -1,6 +1,9 @@
 # Agent entry point
 Engineering portfolio of Jannik Langfeld (DE/EN). Shared by Claude, ChatGPT and Codex; GitHub is the source of truth.
 
+## Mandatory session start
+Before every portfolio request, fetch the latest `PINBOARD.md` from the remote default branch (not a stale local copy). Respect active ownership; update the shared pinboard after meaningful changes. If GitHub is unavailable, state that coordination is unverified.
+
 ## Rules
 - Never invent specs, functions or career facts. Unverified = leave out or mark `estimated`.
 - Never commit original media, secrets or unapproved personal data.
