@@ -1,2 +1,7 @@
 # Collaboration
-Use one issue per focused task, separate branches per agent, review via PR. Avoid overlapping edits. Use concise PR summaries and tests; record durable architectural decisions in docs only when needed. Never commit secrets, raw private media, or unapproved personal data. Keep AGENTS.md short and CLAUDE.md as a pointer. Read only relevant docs. Suggested next work: real Spencer assets; shared scene schema; career content; bilingual routes; optimized GLB/video; accessibility and performance testing; deployment. Ideas are welcome; no mandatory stack beyond the current dependency-free proof of concept.
+- One GitHub issue per focused task; assign or comment before starting to avoid overlap.
+- Branch per agent and task: `claude/<topic>`, `codex/<topic>`, `chatgpt/<topic>`. PR into `main`, short summary, list checks and limitations.
+- CI runs `npm test` on every PR; keep it green.
+- Durable decisions: one short ADR in `docs/decisions/NNNN-title.md` (context, decision, consequences; ≤ 20 lines).
+- Reuse work: check `docs/` and `media/index/` before redoing an analysis.
+- Docs stay small and topical; no growing context dumps. AGENTS.md < 500 tokens.

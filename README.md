@@ -1,2 +1,12 @@
 # Jannik Langfeld — Engineering Portfolio
-Dependency-free interactive proof of concept. Open `index.html` in a browser or run `python3 -m http.server 8000` and visit localhost:8000. German/English toggle, scroll-linked schematic Spencer scene, project archive and empty career section. Not a production release: actual media, verified details, separate project pages, CMS and hosting remain pending. See `AGENTS.md` and `docs/vision.md`.
+
+Bilingual (DE/EN) engineering portfolio built with [Astro](https://astro.build). Projects are content files; the site is generated from them.
+
+```sh
+npm install
+npm run dev    # http://localhost:4321
+npm test       # type check + build + tests
+```
+
+Add a project: create `content/projects/<slug>/project.yaml` (see `docs/architecture.md`).
+Agents: start at `AGENTS.md`.

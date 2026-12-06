@@ -1,0 +1,18 @@
+---
+/** Renders a project's chapters from content. New chapter type = schema entry + component + case here. */
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/ui';
+import Text from './chapters/Text.astro';
+import Specs from './chapters/Specs.astro';
+import Schematic from './chapters/Schematic.astro';
+
+interface Props { project: CollectionEntry<'projects'>; lang: Lang }
+const { project, lang } = Astro.props;
+---
+{project.data.chapters.map((c) => {
+  switch (c.type) {
+    case 'text': return <Text lang={lang} chapter={c} />;
+    case 'specs': return <Specs lang={lang} title={c.title} specs={project.data.specs} />;
+    case 'schematic': return <Schematic lang={lang} chapter={c} />;
+  }
+})}

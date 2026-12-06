@@ -1,0 +1,8 @@
+order: 2
+status: draft
+title: Vodka Head
+category: { de: Dosierroboter, en: Dispensing robot }
+tagline: { de: Ein Moving Head, der einschenkt., en: A moving head that pours. }
+summary:
+  de: Ein umgebauter Moving Head als automatisierter Getränke-Dosierroboter mit integrierter Waage, präziser Dosierung voreingestellter Mengen und Lichteffekten.
+  en: A converted moving head turned automated drink-dispensing robot with an integrated scale, precise dosing of preset amounts and light effects.

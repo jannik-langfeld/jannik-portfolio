@@ -1,0 +1,99 @@
+---
+/**
+ * Scroll-linked schematic (ported from the ChatGPT prototype).
+ * Placeholder until the real Spencer reconstruction exists: the SVG is NOT the real vehicle.
+ * Without JS or with reduced motion, all stages render as plain text and the drawing stays static.
+ */
+import type { Lang } from '../../i18n/ui';
+
+type T = { de: string; en: string };
+interface Props { lang: Lang; chapter: { title: T; disclaimer: T; stages: { tag: string; title: T; body: T }[] } }
+const { lang, chapter } = Astro.props;
+---
+<section class="story" data-schematic>
+  <h2 class="visually-hidden">{chapter.title[lang]}</h2>
+  <div class="sticky">
+    <div class="scene">
+      <ol class="stages">
+        {chapter.stages.map((s, i) => (
+          <li data-stage={i}>
+            <div class="eyebrow">{s.tag}</div>
+            <h3>{s.title[lang]}</h3>
+            <p class="muted">{s.body[lang]}</p>
+          </li>
+        ))}
+      </ol>
+      <svg viewBox="0 0 720 470" role="img" aria-label={chapter.disclaimer[lang]}>
+        <defs>
+          <linearGradient id="metal"><stop stop-color="#b5c2d0" /><stop offset="1" stop-color="#34404c" /></linearGradient>
+          <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#364658" stroke-width=".5" /></pattern>
+        </defs>
+        <rect width="720" height="470" fill="url(#grid)" />
+        <ellipse cx="350" cy="345" rx="240" ry="55" fill="#000" opacity=".55" />
+        <g fill="#171c23" stroke="#687787" stroke-width="3"><ellipse cx="165" cy="270" rx="55" ry="34" /><ellipse cx="485" cy="200" rx="54" ry="34" /><ellipse cx="255" cy="345" rx="56" ry="35" /><ellipse cx="575" cy="275" rx="55" ry="35" /></g>
+        <g fill="none" stroke="url(#metal)" stroke-width="13" stroke-linejoin="round"><path d="M165 270 485 200 575 275 255 345Z M215 311 530 240 M315 236 400 312" /></g>
+        <g data-part="drive"><path d="M414 247 475 231 509 252 449 270Z" fill="#cf783c" /><path d="M414 247V277L449 298V270L509 252V282L449 298" fill="#934b27" stroke="#ff9b56" /><path d="M477 280 536 277" stroke="#ff9b56" stroke-width="5" /></g>
+        <g data-part="battery"><path d="M238 274 330 251 384 280 291 305Z" fill="#527985" stroke="#a0f0f5" /><path d="M238 274V303L291 335V305L384 280V309L291 335" fill="#294854" stroke="#6fb9c9" /><path d="M260 277 350 257 M279 289 369 268" stroke="#91dce7" /></g>
+        <g data-part="body"><path d="M190 252 286 221 333 236 374 195 433 185 498 214 536 253 480 274 414 247 330 273 265 315 215 295Z" fill="#c75b28" stroke="#ffb07d" stroke-width="2" /><path d="M320 242 340 187 390 176 414 226 378 250Z" fill="#202832" stroke="#768899" stroke-width="3" /><path d="M240 244 264 202 286 198" stroke="#a9b5c1" stroke-width="7" fill="none" /><ellipse cx="288" cy="196" rx="23" ry="10" fill="none" stroke="#acbbc8" stroke-width="6" /></g>
+      </svg>
+    </div>
+    <div class="bottomline mono"><span>{chapter.disclaimer[lang]}</span><div class="track" aria-hidden="true"><i></i></div></div>
+  </div>
+</section>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const root of document.querySelectorAll<HTMLElement>('[data-schematic]')) {
+    if (reduced.matches) continue; // static fallback: all stages visible, drawing assembled
+    root.classList.add('is-animated');
+    const sticky = root.querySelector<HTMLElement>('.sticky')!;
+    const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+    const part = (n: string) => root.querySelector<SVGGElement>(`[data-part="${n}"]`)!;
+    const [body, drive, battery] = ['body', 'drive', 'battery'].map(part);
+    const bar = root.querySelector<HTMLElement>('.track i')!;
+    let queued = false;
+    const render = () => {
+      queued = false;
+      const r = root.getBoundingClientRect();
+      const range = root.offsetHeight - sticky.offsetHeight;
+      const p = range > 0 ? Math.max(0, Math.min(1, -r.top / range)) : 1;
+      const active = Math.min(stages.length - 1, Math.floor(p * stages.length));
+      stages.forEach((s, i) => s.toggleAttribute('data-active', i === active));
+      body.setAttribute('transform', `translate(0 ${-p * 140})`);
+      body.setAttribute('opacity', String(1 - p * 0.65));
+      drive.setAttribute('transform', `translate(${p * 35} ${-p * 85})`);
+      battery.setAttribute('transform', `translate(${-p * 25} ${-p * 95})`);
+      bar.style.width = `${p * 100}%`;
+    };
+    const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    render();
+  }
+</script>
+
+<style>
+  .story { padding: 0 var(--pad); }
+  .sticky { display: flex; flex-direction: column; gap: 24px; padding: 40px 0; }
+  .scene { display: grid; grid-template-columns: 1fr 1.65fr; align-items: center; gap: 24px; }
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+  .stages h3 { font-size: clamp(28px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.04em; margin: 8px 0; }
+  svg { width: 100%; max-height: 65vh; }
+  .bottomline { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--data); font-size: 12px; letter-spacing: 0.13em; }
+  .track { width: 25%; height: 2px; background: #425063; }
+  .track i { display: block; width: 100%; height: 100%; background: var(--accent); }
+
+  /* Enhanced: pinned scroll story, one stage at a time */
+  .is-animated { height: 320vh; }
+  .is-animated .sticky { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); justify-content: space-between; }
+  .is-animated .stages { grid-template-areas: 'stage'; }
+  .is-animated .stages li { grid-area: stage; opacity: 0; transition: opacity 0.4s; }
+  .is-animated .stages li[data-active] { opacity: 1; }
+  .is-animated .track i { width: 0; }
+
+  @media (max-width: 700px) {
+    .scene { grid-template-columns: 1fr; }
+    svg { max-height: 40vh; order: -1; }
+    .bottomline { font-size: 9px; }
+  }
+</style>

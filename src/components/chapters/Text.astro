@@ -1,0 +1,9 @@
+---
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang; chapter: { title: { de: string; en: string }; body: { de: string; en: string } } }
+const { lang, chapter } = Astro.props;
+---
+<section class="section">
+  <h2>{chapter.title[lang]}</h2>
+  <p class="muted">{chapter.body[lang]}</p>
+</section>
