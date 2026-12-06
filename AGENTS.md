@@ -1,2 +1,19 @@
 # Agent entry point
-Read `docs/vision.md`; open other docs only when relevant. Be creative and propose improvements, not just execute instructions. Keep changes modular, accessible, bilingual and grounded in verified project facts. Never invent specifications or publish private media. Use focused branches/PRs; report checks and limitations. Keep this file short; avoid duplicating docs.
+Engineering portfolio of Jannik Langfeld (DE/EN). Shared by Claude, ChatGPT and Codex; GitHub is the source of truth.
+
+## Rules
+- Never invent specs, functions or career facts. Unverified = leave out or mark `estimated`.
+- Never commit original media, secrets or unapproved personal data.
+- Be a partner: propose better ideas, challenge decisions, prototype alternatives.
+- Every user-facing string in both languages. Motion must have a reduced-motion/no-JS fallback.
+- No new dependency without a reason in the PR.
+
+## Workflow
+One issue per task, one branch per agent (`claude/…`, `codex/…`, `chatgpt/…`), PR into `main`. Run `npm test` before a PR. Record lasting decisions as a short ADR in `docs/decisions/`.
+
+## Map (open only what the task needs)
+- `docs/vision.md` design direction · `docs/workflow.md` collaboration
+- `docs/architecture.md` stack, Project Engine, adding a project
+- `docs/spencer.md` Spencer reconstruction · `docs/media.md` media pipeline
+- `content/projects/<slug>/project.yaml` project data, schema in `src/content.config.ts`
+- `media/index/` media index; read it before asking for originals

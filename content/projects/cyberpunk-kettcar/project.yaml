@@ -1,0 +1,8 @@
+order: 2
+status: draft
+title: Cyberpunk Kettcar
+category: { de: Vernetztes Fahrzeug, en: Connected vehicle }
+tagline: { de: Ein Kettcar mit eigenem Netzwerk., en: A pedal kart with its own network. }
+summary:
+  de: Ein umfangreich umgebautes Kettcar mit eigenem WLAN, Internetverbindung, GPS, Datenlogging, Sprachbefehlen und integrierter KI.
+  en: An extensively rebuilt pedal kart with its own Wi-Fi, internet connection, GPS, data logging, voice commands and integrated AI.

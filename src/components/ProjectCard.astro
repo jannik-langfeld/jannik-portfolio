@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { project: CollectionEntry<'projects'>; lang: Lang; index: number }
+const { project, lang, index } = Astro.props;
+const p = project.data;
+---
+<article class="card">
+  <div class="eyebrow">{String(index + 1).padStart(2, '0')} / {p.category[lang]}</div>
+  <h3><a href={`/${lang}/projects/${project.id}/`}>{p.title}</a></h3>
+  <p class="muted">{p.tagline[lang]}</p>
+  {p.status === 'draft' && <span class="badge mono">{t(lang, 'status.draft')}</span>}
+</article>
+<style>
+  .card { position: relative; padding: 25px; border: 1px solid var(--line); background: var(--surface); min-height: 180px; transition: border-color 0.2s; }
+  .card:hover, .card:focus-within { border-color: var(--accent); }
+  h3 { margin: 12px 0 6px; font-size: 24px; }
+  /* Whole card clickable, one link for screen readers */
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .badge { display: inline-block; margin-top: 12px; font-size: 11px; letter-spacing: 0.1em; color: var(--data); border: 1px solid currentColor; padding: 2px 8px; }
+</style>

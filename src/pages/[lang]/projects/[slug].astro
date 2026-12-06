@@ -1,0 +1,38 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectStory from '../../../components/ProjectStory.astro';
+import { getProjects } from '../../../lib/projects';
+import { langs, t, type Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return langs.flatMap((lang) => projects.map((project) => ({ params: { lang, slug: project.id }, props: { project } })));
+}
+const { project } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const p = project.data;
+---
+<Base lang={lang} title={`${p.title} — Jannik Langfeld`} description={p.summary[lang]} path={`/projects/${project.id}/`}>
+  <section class="intro">
+    <a class="back mono" href={`/${lang}/projects/`}>← {t(lang, 'project.back')}</a>
+    <div class="eyebrow">{p.category[lang]}{p.status === 'draft' && ` · ${t(lang, 'status.draft')}`}</div>
+    <h1>{p.title}</h1>
+    <p class="tagline">{p.tagline[lang]}</p>
+    <p class="muted summary">{p.summary[lang]}</p>
+    {p.technologies.length > 0 && (
+      <ul class="tech mono" aria-label={t(lang, 'project.technologies')}>
+        {p.technologies.map((tech) => <li>{tech}</li>)}
+      </ul>
+    )}
+  </section>
+  <ProjectStory project={project} lang={lang} />
+</Base>
+<style>
+  .intro { min-height: 70svh; display: flex; flex-direction: column; justify-content: center; padding: 40px var(--pad); background: radial-gradient(ellipse at 75% 55%, #263849 0, transparent 58%); }
+  .back { font-size: 12px; text-decoration: none; color: var(--muted); margin-bottom: 40px; }
+  h1 { font-size: clamp(56px, 12vw, 170px); line-height: 0.9; letter-spacing: -0.075em; margin: 16px 0; }
+  .tagline { font-size: clamp(20px, 2.4vw, 30px); margin: 0 0 12px; }
+  .summary { max-width: 640px; }
+  .tech { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+  .tech li { border: 1px solid var(--line); padding: 4px 10px; }
+</style>
