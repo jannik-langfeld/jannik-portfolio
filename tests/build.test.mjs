@@ -19,6 +19,10 @@ test('pages declare their language and hreflang alternates', () => {
   }
 });
 
+test('about page exists in every language', () => {
+  for (const lang of langs) assert.ok(existsSync(`dist/${lang}/about/index.html`), lang);
+});
+
 test('home links to every project', () => {
   const html = page('/de/');
   for (const slug of projects) assert.ok(html.includes(`/de/projects/${slug}/`), slug);

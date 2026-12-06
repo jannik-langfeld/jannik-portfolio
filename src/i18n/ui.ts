@@ -6,6 +6,7 @@ export const ui = {
   de: {
     'nav.projects': 'Projekte',
     'nav.career': 'Lebenslauf',
+    'nav.about': 'Über mich',
     'nav.contact': 'Kontakt',
     'nav.skip': 'Zum Inhalt springen',
     'home.eyebrow': 'Jannik Langfeld / Engineering Portfolio',
@@ -25,10 +26,13 @@ export const ui = {
     'career.title': 'Lebenslauf',
     'career.pending': 'Lebenslauf und bestätigte Stationen folgen hier.',
     'footer.note': 'Portfolio in Entwicklung',
+    'about.title': 'Über mich',
+    'about.pending': 'Persönliche Geschichte, Motivation, Porträt und Interessen folgen, sobald Jannik das Material freigegeben hat.',
   },
   en: {
     'nav.projects': 'Projects',
     'nav.career': 'Career',
+    'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.skip': 'Skip to content',
     'home.eyebrow': 'Jannik Langfeld / Engineering Portfolio',
@@ -48,6 +52,8 @@ export const ui = {
     'career.title': 'Career',
     'career.pending': 'Résumé and verified career milestones will appear here.',
     'footer.note': 'Portfolio in development',
+    'about.title': 'About',
+    'about.pending': 'Personal story, motivation, portrait and interests will follow once Jannik has approved the material.',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

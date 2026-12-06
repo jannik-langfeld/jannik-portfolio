@@ -1,5 +1,5 @@
 # Media pipeline (planned)
-Originals stay outside the repo (Google Drive, synced locally; one folder per project). See ADR 0003.
+Originals stay outside the repo in the shared Google Drive archive (unsorted uploads are fine; direction in #6, tasks in #3). See ADR 0003. Keep private Drive links out of the repo.
 
 `scripts/media/` (Python + FFmpeg), one command, incremental by SHA-256 content hash:
 1. Ingest metadata (ffprobe/EXIF); skip known hashes.

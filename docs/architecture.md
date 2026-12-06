@@ -15,5 +15,5 @@ Static Astro site (TypeScript). Zero JS by default; interactive parts are small 
 ## i18n
 Routes `/de/…` and `/en/…`; UI strings in `src/i18n/ui.ts`; content strings as `{ de, en }`.
 
-## Planned
-3D islands (React Three Fiber, Spark for Gaussian splats), GSAP ScrollTrigger for complex timelines, large media on object storage. Added only when the first feature needs them.
+## Interactive layer
+Astro is the foundation, not a limit on interactivity (#8). 3D islands (Three.js/React Three Fiber, optionally Spark for Gaussian splats), GSAP ScrollTrigger for scroll choreography, shaders as needed. Added with the first feature that uses them; heavy effects get adaptive quality and a reduced-motion/mobile alternative. Large media on object storage.

@@ -10,6 +10,7 @@ const other = otherLang(lang);
   <nav aria-label="Main">
     <a href={`/${lang}/projects/`}>{t(lang, 'nav.projects')}</a>
     <a href={`/${lang}/#career`}>{t(lang, 'nav.career')}</a>
+    <a href={`/${lang}/about/`}>{t(lang, 'nav.about')}</a>
     <!-- TODO: CV PDF + contact link once Jannik supplies them (recruiter fast lane, see docs/vision.md) -->
     <a class="lang" href={`/${other}${path}`} hreflang={other} lang={other} aria-label={languages[other]}>{other.toUpperCase()}</a>
   </nav>

@@ -1,12 +1,13 @@
-# Spencer – Elektrokart. Only verified facts here; see docs/spencer.md.
+# Spencer – Elektrokart, also known as the "Cyberpunk Kettcar" (same vehicle, #7).
+# Only verified facts here; see docs/spencer.md.
 order: 1
 status: draft
 title: Spencer
 category: { de: Elektrokart, en: Electric kart }
 tagline: { de: Ein Kart. Eine Idee., en: One kart. One idea. }
 summary:
-  de: Ein selbst gebautes Elektrokart und das erste große Hauptprojekt dieses Portfolios.
-  en: A self-built electric kart and the first major project of this portfolio.
+  de: Ein selbst gebautes Elektrokart auf Basis eines umfangreich umgebauten Kettcars (auch „Cyberpunk Kettcar“), mit eigenem WLAN, Internetverbindung, GPS, Datenlogging, Sprachbefehlen und integrierter KI.
+  en: A self-built electric kart based on an extensively rebuilt pedal kart (also known as the “Cyberpunk Kettcar”), with its own Wi-Fi, internet connection, GPS, data logging, voice commands and integrated AI.
 technologies: []
 specs: []
 chapters:
