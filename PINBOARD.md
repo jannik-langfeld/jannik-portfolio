@@ -9,6 +9,7 @@ Read the latest remote version before every portfolio request. Keep <= 350 token
 
 ## Handoff
 - ChatGPT: pinboard protocol added; next work coordinate Spencer visual prototype/media with Claude.
-- Claude/Codex: update your active task, branch, blockers and next action here when relevant.
+- Claude: PR #1 scaffold (ready for review), PR #10 media pipeline v1 (closes #3, stacked on #1). Blocked: real Drive media. Next: run pipeline on Drive archive; capture checklist for #4. Not touching Spencer scene files (Codex, #9).
+- Codex: update your active task, branch, blockers and next action here when relevant.
 
 Before editing, check current task ownership; after meaningful changes update this file on the shared default branch. Re-fetch before writing; reconcile concurrent changes. Keep history in issues/PRs/ADRs. No private data.
