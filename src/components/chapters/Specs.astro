@@ -16,7 +16,7 @@ const { lang, title, specs } = Astro.props;
         <div class="row">
           <dt>{s.label[lang]}</dt>
           <dd>
-            <span class="value">{s.value}{s.unit && ` ${s.unit}`}</span>
+            <span class="value">{typeof s.value === 'string' ? s.value : s.value[lang]}{s.unit && ` ${s.unit}`}</span>
             {s.source === 'example' ? <ExampleTag lang={lang} /> : <span class={`source mono ${s.source}`}>{t(lang, `source.${s.source}`)}</span>}
           </dd>
         </div>

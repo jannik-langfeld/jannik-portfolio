@@ -8,14 +8,15 @@ const text = z.strictObject({ de: z.string(), en: z.string() });
 
 /**
  * Where a technical value comes from. Nothing is shown as fact without a source.
- * measured = Jannik measured it · datasheet = manufacturer data · estimated = derived, labelled as such
+ * measured = Jannik measured it · datasheet = manufacturer data · design = from Jannik's own build plan or code, not measured
+ * estimated = derived, labelled as such
  * example = made-up placeholder, always labelled on the page and rejected once a project is published
  */
 const spec = z.object({
   label: text,
-  value: z.string(),
+  value: z.union([z.string(), text]),
   unit: z.string().optional(),
-  source: z.enum(['measured', 'datasheet', 'estimated', 'example']),
+  source: z.enum(['measured', 'datasheet', 'design', 'estimated', 'example']),
   evidence: z.array(z.string()).default([]), // media ids from media/index/media.json
 });
 

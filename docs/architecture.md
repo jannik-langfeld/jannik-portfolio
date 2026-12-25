@@ -5,7 +5,7 @@ Static Astro site (TypeScript). Zero JS by default; interactive parts are small 
 - Data: `content/projects/<slug>/project.yaml`, validated by the schema in `src/content.config.ts` at build time.
 - Pages: `src/pages/[lang]/projects/[slug].astro` renders intro + `chapters` in order via `src/components/ProjectStory.astro`.
 - Chapter types (reusable): `text`, `specs`, `schematic`, `demo` (clickable simulations in `src/components/demos/`), `system` (clickable block diagram), `steps`, `gallery` (placeholder frames). New type = schema entry + component in `src/components/chapters/` + case in `ProjectStory.astro`.
-- Example data: mark it with `example: true` (chapter) or `source: example` (spec). The page then shows a visible label. The build rejects `status: published` while any example content or placeholder frame is left.
+- Example data: mark it with `example: true` (chapter) or `source: example` (spec); values from build plans or code use `source: design`. The page then shows a visible label. The build rejects `status: published` while any example content or placeholder frame is left.
 - `theme` sets a project's accent, data and hero glow colours.
 - Project-specific scenes: `src/scenes/<slug>/` (planned, for Spencer's 3D story).
 

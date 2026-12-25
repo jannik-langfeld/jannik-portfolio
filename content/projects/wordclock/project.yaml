@@ -8,8 +8,11 @@ summary:
   en: A self-built clock that shows the time in words, from the LED grid to the finished front.
 theme: { accent: "#ffb46e", data: "#ff8cc2", glow: "#4a3020" }
 specs:
-  - { label: { de: "LEDs", en: "LEDs" }, value: "114", source: example }
-  - { label: { de: "Kantenlänge", en: "Edge length" }, value: "45", unit: cm, source: example }
+  - { label: { de: "LEDs (WS2812B)", en: "LEDs (WS2812B)" }, value: "224", source: design }
+  - { label: { de: "Buchstaben", en: "Letters" }, value: "11 × 10", source: design }
+  - { label: { de: "Steuerung", en: "Controller" }, value: "ESP32", source: design }
+  - { label: { de: "Außenmaß", en: "Outer dimension" }, value: { de: "286,5", en: "286.5" }, unit: mm, source: design }
+  - { label: { de: "Tiefe", en: "Depth" }, value: "53", unit: mm, source: design }
 chapters:
   - type: demo
     demo: wordclock
@@ -19,15 +22,14 @@ chapters:
       de: Die Uhr zeigt gerade deine echte Uhrzeit. Dreh an der Zeit, wechsle die Farbe und schau zwischen die Schichten. Buchstabenfeld und Aufbau sind hier noch frei erfunden.
       en: The clock is showing your actual time. Turn the time, change the colour and look between the layers. Letter grid and construction are still made up here.
   - type: steps
-    example: true
     title: { de: "Vom Raster zur Uhr", en: "From grid to clock" }
     steps:
-      - title: { de: "Buchstaben sortieren", en: "Sorting letters" }
-        body: { de: "Hier erzähle ich, wie alle Uhrzeiten in ein einziges Buchstabenfeld passen.", en: "This is where I will tell how every time of day fits into a single letter grid." }
+      - title: { de: "Löten in Schlangenlinien", en: "Soldering in zigzags" }
+        body: { de: "Die LED-Streifen laufen in Schlangenlinie über die Fläche, zwei LEDs pro Buchstabe. Vier weitere zählen die einzelnen Minuten. Strom gibt es an drei Stellen.", en: "The LED strips snake across the panel, two LEDs per letter. Four more count the single minutes. Power comes in at three points." }
       - title: { de: "Licht in Schach halten", en: "Keeping light in check" }
-        body: { de: "Hier zeige ich, wie jede LED nur ihren eigenen Buchstaben beleuchtet.", en: "This is where I will show how each LED lights only its own letter." }
-      - title: { de: "An die Wand damit", en: "Up on the wall" }
-        body: { de: "Hier hängt die fertige Uhr. Pünktlich, zumindest meistens.", en: "This is where the finished clock hangs. On time, at least mostly." }
+        body: { de: "Ein Lichtgitter aus dem 3D-Drucker sorgt dafür, dass jeder Buchstabe nur sein eigenes Licht abbekommt.", en: "A 3D-printed light grid makes sure each letter only gets its own light." }
+      - title: { de: "Ein Rahmen aus Buche", en: "A beech frame" }
+        body: { de: "Außen herum kommt Buchenholz, die Ecken sind auf Gehrung gesägt.", en: "Beech wood goes around the outside, with mitred corners." }
   - type: specs
     title: { de: "Technische Daten", en: "Specifications" }
   - type: gallery
