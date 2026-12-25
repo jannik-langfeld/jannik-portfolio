@@ -10,11 +10,11 @@ theme: { accent: "#ffb224", data: "#8fc7ff", glow: "#43310f" }
 chapters:
   - type: demo
     demo: tramboard
-    example: true
+    example: false
     title: { de: "Nächste Abfahrt.", en: "Next departure." }
     intro:
-      de: "Linien und Ziele sind hier noch erfunden."
-      en: "Lines and destinations are still made up here."
+      de: "Das hier ist das Modell aus meinen Druckteilen, und darin läuft die Software des Geräts. Nur der Fahrplan ist erfunden."
+      en: "This is the model made of my printed parts, running the device’s own software. Only the timetable is made up."
   - type: steps
     example: true
     title: { de: "Vom Bahnsteig ins Regal", en: "From platform to shelf" }
