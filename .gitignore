@@ -7,3 +7,4 @@ dist/
 media/originals/
 media/cache/
 assets/raw/
+__pycache__/
