@@ -22,18 +22,23 @@ git -C "$SRC" show "$COMMIT:include/hardware.h" > "$W/src/hardware.h"
 "$PYTHON" - "$W/src" <<'PY'
 import pathlib, re, sys
 d = pathlib.Path(sys.argv[1])
+removed = []
 def sub(name, pattern, repl):
+    """Replaces the single match; group 'old' is remembered and must not show up in the result."""
     p = d / name
-    t, n = re.subn(pattern, repl, p.read_text(), flags=re.S)
-    assert n == 1, f"{name}: {pattern!r} matched {n}x"
-    p.write_text(t)
+    t = p.read_text()
+    found = list(re.finditer(pattern, t, flags=re.S))
+    assert len(found) == 1, f"{name}: {pattern!r} matched {len(found)}x"
+    if 'old' in found[0].groupdict(): removed.append(found[0]['old'])
+    p.write_text(re.sub(pattern, repl, t, flags=re.S))
 sub('settings.h', r'  // --- System -+\n.*?(?=  void load\(\);)', '')
-sub('settings.h', r'"Majas Wordclock"', '"Wordclock"')
-sub('settings.h', r'"MAJA <3"', '"HALLO <3"')
-sub('settings.h', r'"HAPPY BIRTHDAY MAJA"', '"HALLO"')
+sub('settings.h', r'(String name = )"(?P<old>[^"]*)"', r'\1"Wordclock"')
+sub('settings.h', r'(String scrollText = )"(?P<old>[^"]*)"', r'\1"HALLO <3"')
+sub('settings.h', r'(String introText = )"(?P<old>[^"]*)"', r'\1"HALLO"')
 sub('settings.h', r'bool introOn = true;', 'bool introOn = false;')
-sub('games_more.cpp', r'"MAJA",\s*', '')
-sub('games.cpp', r'"MJ-Bot"', '"Bot"')
+sub('games_more.cpp', r'(WORDS\[\] = \{\s*)"(?P<old>[^"]*)",\s*', r'\1')  # first word is a name
+sub('games.cpp', r'(slots\[1\]\.name = )"(?P<old>[^"]*)"', r'\1"Bot"')
+(d / 'removed.txt').write_text('\n'.join(removed))
 PY
 
 # 3. Libraries in the versions the firmware uses
@@ -46,5 +51,14 @@ FL="$W/lib/fl_real"
   -DNDEBUG -DFASTLED_STUB_IMPL -DFASTLED_FORCE_SOFTWARE_SPI -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
   -I"$W/src" -I"$HERE/shim" -I"$W/lib" -I"$FL" \
   "$HERE/bridge.cpp" "$W"/src/*.cpp "$FL"/{lib8tion,hsv2rgb,colorutils,power_mgt,crgb}.cpp \
-  -Wl,--strip-all -o "$OUT"
+  -Wl,--strip-all -o "$W/out.wasm"
+
+# 5. None of the removed texts may survive in the result
+"$PYTHON" - "$W/src/removed.txt" "$W/out.wasm" <<'PY'
+import pathlib, sys
+data = pathlib.Path(sys.argv[2]).read_bytes().lower()
+for text in pathlib.Path(sys.argv[1]).read_text().splitlines():
+    assert text.lower().encode() not in data, 'a removed personal text is still in the compiled file'
+PY
+cp "$W/out.wasm" "$OUT"
 ls -l "$OUT"

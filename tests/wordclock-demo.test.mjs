@@ -78,7 +78,7 @@ test('every offered game starts', async () => {
   }
 });
 
-test('nothing personal is compiled in', () => {
-  const text = wasm.toString('latin1').replace('DREIPMJVIER', '');
-  assert.doesNotMatch(text, /maja|jannik|ssid|password|passwort|192\.168|https?:|fritz|MJ-/i);
+// Personal texts are checked in scripts/demos/wordclock/build.sh, which knows them from the source.
+test('no credentials, addresses or network code are compiled in', () => {
+  assert.doesNotMatch(wasm.toString('latin1'), /ssid|password|passwort|\d+\.\d+\.\d+\.\d+|https?:|\.local/i);
 });
