@@ -1,17 +1,230 @@
 ---
-/** Slot for the departure board demo built from the original code. Placeholder until that is approved. */
+/**
+ * Departure board demo: the device's own firmware, compiled to WebAssembly, inside the original 3D model.
+ * Only timetable, network and touch hardware are simulated. The display speaks German, like the real one.
+ */
 import type { Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const rows = lang === 'de' ? [['1', 'Musterplatz', '2'], ['7', 'Beispielallee', '5'], ['12', 'Endstation Fantasie', '9']] : [['1', 'Sample Square', '2'], ['7', 'Example Avenue', '5'], ['12', 'Imaginary Terminus', '9']];
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/demos/tramboard/`;
+const text = {
+  de: {
+    stage: '3D-Modell der Mini-Bahnanzeige. Ziehen oder Pfeiltasten drehen das Modell, die Anzeige darin lässt sich antippen.',
+    hint: 'Modell ziehen zum Drehen. Die kleine Anzeige ist ein Touchscreen: antippen, wischen, Uhrzeit antippen fürs Menü.',
+    near: 'Nah ran', far: 'Ganzes Modell', menu: 'Menü am Gerät', next: 'Nächste Haltestelle',
+    scene: 'Was ist los auf der Strecke?', scenes: ['Alles im Takt', 'Verspätung', 'Ausfall', 'Jetzt los!', 'WLAN weg'],
+    design: 'Design', designs: ['Klassiker', 'Großstadt', 'Fallblatt', 'Nachteule', 'Hackermodus', 'Zuckerwatte'],
+    light: 'Unterbodenlicht', lights: ['Orange', 'Passend zum Design', 'Regenbogen', 'Atmen', 'Aus'],
+    message: 'Eigene Laufschrift', placeholder: 'Nächster Halt: Feierabend', send: 'Durchsagen',
+    said: [
+      'Alle Bahnen rollen. Antippen wechselt zwischen Minuten und Uhrzeit.',
+      'Rote Zahlen: Die Anzeige rechnet mit der erwarteten Abfahrt, nicht mit dem Fahrplan. Antippen der Laufschrift zeigt den Grund.',
+      'Ausgefallene Fahrten bleiben rot stehen, damit niemand umsonst wartet.',
+      'Vier Minuten Fußweg, eine Bahn in knapp fünf: Die Anzeige blinkt, und das Licht im Fuß pulsiert immer schneller.',
+      'Ohne WLAN zeigt sie den letzten Stand und sagt auch, von wann er ist.',
+    ],
+    sent: 'Deine Durchsage läuft.', cleared: 'Laufschrift ist wieder frei.', stop: 'Haltestelle gewechselt.',
+    error: 'Die Demo lässt sich in diesem Browser leider nicht starten.', flat: '3D geht hier nicht, die Anzeige funktioniert trotzdem.',
+    board: 'Abfahrten', now: 'jetzt', min: 'min', cancelled: 'fällt aus',
+    note: 'In der Anzeige läuft die Software des Geräts, übersetzt für den Browser. Fahrplan, Haltestellen und WLAN sind erfunden.',
+  },
+  en: {
+    stage: '3D model of the mini departure board. Drag or use the arrow keys to turn it, the display inside can be tapped.',
+    hint: 'Drag the model to turn it. The little display is a touchscreen: tap it, swipe it, or tap the clock for the menu.',
+    near: 'Get closer', far: 'Whole model', menu: 'Menu on the device', next: 'Next stop',
+    scene: 'What is happening on the line?', scenes: ['All on time', 'Delays', 'Cancelled', 'Time to go!', 'Wi-Fi gone'],
+    design: 'Design', designs: ['Classic', 'Big city', 'Split-flap', 'Night owl', 'Hacker mode', 'Candy floss'],
+    light: 'Underglow', lights: ['Orange', 'Match the design', 'Rainbow', 'Breathing', 'Off'],
+    message: 'Your own ticker text', placeholder: 'Next stop: home time', send: 'Announce',
+    said: [
+      'All trams are rolling. Tap to switch between minutes and clock time.',
+      'Red numbers: the board counts to the expected departure, not the timetable. Tap the ticker to read why.',
+      'Cancelled trips stay on the board in red, so nobody waits for nothing.',
+      'A four-minute walk, a tram in just under five: the board flashes and the light in its base pulses faster and faster.',
+      'Without Wi-Fi it keeps the last known departures and says how old they are.',
+    ],
+    sent: 'Your announcement is running.', cleared: 'The ticker is free again.', stop: 'Changed the stop.',
+    error: 'Sorry, the demo cannot start in this browser.', flat: 'No 3D here, but the display still works.',
+    board: 'Departures', now: 'now', min: 'min', cancelled: 'cancelled',
+    note: 'The display runs the device’s own software, translated for the browser, so it speaks German. Timetable, stops and Wi-Fi are made up.',
+  },
+}[lang];
+const themes = ['classic', 'city', 'flap', 'night', 'matrix', 'candy'];
+const lights = ['color', 'theme', 'rainbow', 'breathe', 'off'];
 ---
-<div class="slot">
-  <ul>{rows.map(([line, to, min]) => <li><b>{line}</b><span>{to}</span><span>{min} min</span></li>)}</ul>
-  <p>{lang === 'de' ? 'Bitte zurücktreten: Die Demo fährt in Kürze ein.' : 'Please stand back: the demo is arriving shortly.'}</p>
+<div class="tram" data-tram data-base={base} data-copy={JSON.stringify(text)}>
+  <div class="stage" data-stage>
+    <img src={`${base}poster.webp`} alt={text.stage} width="1600" height="1000" loading="lazy" data-poster />
+    <canvas class="flat" width="320" height="170" data-picture hidden></canvas>
+    <div class="view controls-js" hidden data-view>
+      <button type="button" class="btn" data-near aria-pressed="false">{text.near}</button>
+      <button type="button" class="btn" data-stop>{text.next}</button>
+      <button type="button" class="btn" data-menu>{text.menu}</button>
+    </div>
+  </div>
+  <p class="hint">{text.hint}</p>
+  <div class="controls">
+    <fieldset disabled data-set><legend>{text.scene}</legend>
+      {text.scenes.map((s, i) => <button type="button" class:list={['btn', i === 3 && 'primary']} data-scene={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+    </fieldset>
+    <fieldset disabled data-set><legend>{text.design}</legend>
+      {text.designs.map((s, i) => <button type="button" class="btn" data-theme={themes[i]} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+    </fieldset>
+    <fieldset disabled data-set><legend>{text.light}</legend>
+      {text.lights.map((s, i) => <button type="button" class="btn" data-light={lights[i]} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+    </fieldset>
+    <form data-form>
+      <label class="label" for="tram-message">{text.message}</label>
+      <div><input id="tram-message" type="text" maxlength="60" placeholder={text.placeholder} autocomplete="off" /><button class="btn" disabled data-send>{text.send}</button></div>
+    </form>
+  </div>
+  <p class="status" role="status" data-status>{text.said[0]}</p>
+  <div class="sr" data-board aria-label={text.board} role="region"></div>
+  <p class="note">{text.note}</p>
 </div>
+
+<script>
+  import { createStage, type Stage } from '../../demos/tramboard/stage';
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const W = 320, H = 170;
+
+  async function start(root: HTMLElement) {
+    const copy = JSON.parse(root.dataset.copy!), base = root.dataset.base!;
+    const $ = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-${n}]`)!;
+    const all = (n: string) => [...root.querySelectorAll<HTMLButtonElement>(`[data-${n}]`)];
+    const host = $('stage'), picture = $<HTMLCanvasElement>('picture'), status = $('status'), near = $('near');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let fw: any;
+    try { fw = await (await import(/* @vite-ignore */ new URL(`${base}firmware.mjs`, document.baseURI).href)).default(); }
+    catch (e) { console.warn(e); status.textContent = copy.error; return; }
+    const born = performance.now();
+    fw._tb_begin(reduced.matches ? 1 : 0);
+
+    const g = picture.getContext('2d')!, image = g.createImageData(W, H);
+    const show = (i: number) => {
+      const from = fw._tb_frame(i), mem: Uint8Array = fw.HEAPU8, d = image.data;
+      for (let p = from, j = 0; j < d.length; p += 2, j += 4) {
+        const v = (mem[p] << 8) | mem[p + 1]; // RGB565, high byte first, as in the display's memory
+        d[j] = ((v >> 11) * 527 + 23) >> 6; d[j + 1] = (((v >> 5) & 63) * 259 + 33) >> 6; d[j + 2] = ((v & 31) * 527 + 23) >> 6; d[j + 3] = 255;
+      }
+      g.putImageData(image, 0, 0);
+    };
+    let slide = 0, slides = 0, stage: Stage | null = null, spoken = '';
+    const step = () => {
+      const n = fw._tb_step(performance.now() - born);
+      if (n) { slides = n; slide = 0; }
+    };
+    const board = $('board'), press = (list: HTMLButtonElement[], on: (b: HTMLButtonElement) => boolean) => { for (const b of list) b.setAttribute('aria-pressed', String(on(b))); };
+    const describe = () => {
+      const [head, ...rows] = (fw.ccall('tb_text', 'string', [], []) as string).split('\n');
+      const lines = rows.map((r) => { const [line, to, min, late, cx] = r.split('|'); return `${line} ${to}: ${cx === '1' ? copy.cancelled : min === '0' ? copy.now : `${min} ${copy.min}`}${Number(late) >= 2 && cx === '0' ? ` (+${late})` : ''}`; });
+      const now = [head.split('|')[0], ...lines].join('\n');
+      if (now !== spoken) { spoken = now; board.replaceChildren(...now.split('\n').map((t) => Object.assign(document.createElement('p'), { textContent: t }))); }
+      const theme = fw.ccall('tb_theme', 'string', [], []);
+      press(all('theme'), (b) => b.dataset.theme === theme); // may have been changed in the device menu
+    };
+    const paint = (now: number) => {
+      if (slide < slides) show(slide++); else { slides = 0; show(-1); }
+      const leds = [0, 1, 2, 3].map((i) => fw._tb_led(i));
+      const mean = (s: number) => leds.reduce((a, c) => a + ((c >> s) & 255), 0) / 4;
+      stage?.light([mean(16), mean(8), mean(0)]); stage?.screen(fw._tb_brightness());
+      return stage?.render(now) ?? false;
+    };
+    let pressed = false, first = { x: 0, y: 0 }, lift = 0;
+    const touch = (down: boolean, p: { x: number; y: number }) => {
+      clearTimeout(lift);
+      if (down && !pressed) first = p;
+      pressed = down;
+      if (p.x < 0) { // the page scrolls instead: rest the finger, the firmware ignores presses longer than 0.8 s
+        fw._tb_touch(1, first.x, first.y);
+        lift = window.setTimeout(() => { fw._tb_touch(0, first.x, first.y); step(); wake(); }, 900);
+        return;
+      }
+      fw._tb_touch(down ? 1 : 0, p.x, p.y); step(); wake();
+    };
+
+    // Runs only while visible. With reduced motion the board refreshes once a second and after input.
+    let visible = false, raf = 0, timer = 0, lastText = 0;
+    const loop = (now: number) => {
+      raf = 0;
+      step();
+      const moving = paint(now);
+      if (now - lastText > 500) { lastText = now; describe(); }
+      if (!visible || document.hidden) return;
+      if (reduced.matches && !moving) { clearTimeout(timer); timer = window.setTimeout(wake, 1000); }
+      else raf = requestAnimationFrame(loop);
+    };
+    function wake() { clearTimeout(timer); if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+
+    try {
+      stage = await createStage(host, picture, base, { touch, moved: wake });
+      const canvas = host.querySelector<HTMLCanvasElement>('canvas:not([data-picture])')!;
+      canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', copy.stage);
+      canvas.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowLeft' ? -.2 : e.key === 'ArrowRight' ? .2 : 0;
+        if (d) { e.preventDefault(); stage!.turn(d); wake(); }
+      });
+    } catch (e) {
+      console.warn(e);
+      status.textContent = copy.flat; near.hidden = true; picture.hidden = false;
+      let down = false;
+      const at = (e: PointerEvent) => { const r = picture.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+      picture.addEventListener('pointerdown', (e) => { down = true; picture.setPointerCapture(e.pointerId); touch(true, at(e)); });
+      picture.addEventListener('pointermove', (e) => { if (down) touch(true, at(e)); });
+      picture.addEventListener('pointerup', (e) => { down = false; touch(false, at(e)); });
+      picture.addEventListener('pointercancel', () => { down = false; touch(false, { x: -1, y: -1 }); });
+    }
+    $('poster').remove(); $('view').hidden = false;
+    for (const s of all('set')) (s as unknown as HTMLFieldSetElement).disabled = false;
+    $<HTMLButtonElement>('send').disabled = false;
+
+    let close = false;
+    const view = (c: boolean) => { close = c; stage?.view(c, !reduced.matches); near.textContent = c ? copy.far : copy.near; near.setAttribute('aria-pressed', String(c)); wake(); };
+    near.addEventListener('click', () => view(!close));
+    $('stop').addEventListener('click', () => { fw._tb_stop(1); status.textContent = copy.stop; wake(); });
+    $('menu').addEventListener('click', () => { fw._tb_menu(); view(true); });
+    const patch = (o: object) => { fw.ccall('tb_patch', 'number', ['string'], [JSON.stringify(o)]); wake(); };
+    const say = (t: string) => fw.ccall('tb_message', null, ['string', 'string'], [t, 'orange']);
+    for (const b of all('scene')) b.addEventListener('click', () => {
+      say(''); fw._tb_scene(Number(b.dataset.scene)); press(all('scene'), (o) => o === b);
+      status.textContent = copy.said[Number(b.dataset.scene)]; wake();
+    });
+    for (const b of all('theme')) b.addEventListener('click', () => { patch({ theme: b.dataset.theme }); press(all('theme'), (o) => o === b); });
+    for (const b of all('light')) b.addEventListener('click', () => {
+      const m = b.dataset.light!;
+      patch(m === 'off' ? { led: false } : { led: true, ledMode: m }); press(all('light'), (o) => o === b);
+    });
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = root.querySelector<HTMLInputElement>('#tram-message')!.value.trim();
+      say(t); status.textContent = t ? copy.sent : copy.cleared; wake();
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(host);
+    document.addEventListener('visibilitychange', wake);
+  }
+
+  // Firmware, model and three.js are fetched only when the demo comes near the viewport.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tram]')) {
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); start(root); } }, { rootMargin: '400px' });
+    seen.observe(root);
+  }
+</script>
+
 <style>
-  .slot { padding: clamp(24px, 6vw, 72px) clamp(16px, 4vw, 48px) 24px; background: #0a0b0d; }
-  ul { list-style: none; margin: 0 auto; padding: 18px clamp(14px, 3vw, 30px); max-width: 720px; background: #050505; border: 10px solid #22262c; border-radius: 8px; color: #ffb224; font: 600 clamp(16px, 3.4vw, 30px)/1.7 var(--font-mono); text-shadow: 0 0 12px #ffb22488; }
-  li { display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) auto; gap: 14px; }
-  p { margin: 28px 0 0; text-align: center; font-size: 18px; }
+  .stage { position: relative; height: clamp(420px, 68vh, 680px); overflow: hidden; background: radial-gradient(120% 90% at 50% 35%, #2a2620, #0c0c0f 75%); }
+  .stage :global(canvas:not(.flat)) { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .stage :global(canvas:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .flat { position: absolute; inset: 0; margin: auto; width: min(92%, 640px); image-rendering: pixelated; border: 10px solid #1d1d20; border-radius: 10px; touch-action: pan-y; }
+  .view { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+  .view[hidden] { display: none; }
+  .view .btn { pointer-events: auto; background: #0c0c0fcc; }
+  .hint, .note { margin: 0; padding: 14px clamp(16px, 3vw, 32px); font-size: 15px; color: var(--muted); }
+  .note { padding-top: 0; }
+  form { flex: 1 1 min(320px, 100%); min-width: 0; }
+  form .label { display: block; }
+  form div { display: flex; gap: 8px; }
+  input { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background: #0004; border: 1px solid #5d6b7d; border-radius: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
