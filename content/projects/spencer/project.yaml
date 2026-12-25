@@ -3,34 +3,48 @@
 order: 1
 status: draft
 title: Spencer
-category: { de: Elektrokart, en: Electric kart }
-tagline: { de: Ein Kart. Eine Idee., en: One kart. One idea. }
+category: { de: "Elektrokart", en: "Electric kart" }
+tagline: { de: "Ein Kart. Eine Idee.", en: "One kart. One idea." }
 summary:
   de: Ein selbst gebautes Elektrokart auf Basis eines umfangreich umgebauten Kettcars (auch „Cyberpunk Kettcar“), mit eigenem WLAN, Internetverbindung, GPS, Datenlogging, Sprachbefehlen und integrierter KI.
   en: A self-built electric kart based on an extensively rebuilt pedal kart (also known as the “Cyberpunk Kettcar”), with its own Wi-Fi, internet connection, GPS, data logging, voice commands and integrated AI.
+theme: { accent: "#ff5a68", data: "#6db3ff", glow: "#3b1c5c" }
 technologies: []
 specs: []
 chapters:
+  - type: demo
+    demo: dashboard
+    example: true
+    title: { de: "Setz dich ans Steuer.", en: "Take the wheel." }
+    intro:
+      de: Spencer hat WLAN, GPS, Datenlogging, Sprachbefehle und eine eigene KI an Bord. So könnte sich das auf dem Touchscreen anfühlen. Das Original sieht anders aus und zieht hier ein, sobald es so weit ist.
+      en: Spencer has Wi-Fi, GPS, data logging, voice commands and its own AI on board. This is how that might feel on a touchscreen. The original looks different and will move in here once it is ready.
   - type: schematic
-    title: { de: Technische Darstellung, en: Technical view }
+    title: { de: "Technische Darstellung", en: "Technical view" }
     disclaimer:
       de: Konzeptvisualisierung · kein Originalmodell
       en: Concept visualization · not an original model
     stages:
       - tag: 01 — ASSEMBLED
-        title: { de: Ein Kart. Eine Idee., en: One kart. One idea. }
+        title: { de: "Ein Kart. Eine Idee.", en: "One kart. One idea." }
         body:
           de: Ein selbst gebautes Elektrokart. Scrolle, um die technische Darstellung zu erkunden.
           en: A self-built electric kart. Scroll to explore the technical visualization.
       - tag: 02 — X-RAY
-        title: { de: Unter der Oberfläche., en: Beneath the surface. }
+        title: { de: "Unter der Oberfläche.", en: "Beneath the surface." }
         body:
           de: Die Karosserie gibt den Blick auf die schematischen Systeme frei.
           en: The body reveals the schematic systems beneath it.
       - tag: 03 — EXPLODED
-        title: { de: Engineering im Detail., en: Engineering in detail. }
+        title: { de: "Engineering im Detail.", en: "Engineering in detail." }
         body:
           de: Baugruppen als getrennte Elemente. Originaldetails folgen, sobald sie belegt sind.
           en: Assemblies shown as separate elements. Original details follow once documented.
   - type: specs
-    title: { de: Technische Daten, en: Specifications }
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Spencer in Fahrt", en: "Spencer on the move" }
+      - { de: "Rundgang ums stehende Kart", en: "Walkaround of the parked kart" }
+      - { de: "Wie alles anfing", en: "How it all started" }

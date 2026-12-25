@@ -1,8 +1,77 @@
 order: 2
 status: draft
 title: Vodka Head
-category: { de: Dosierroboter, en: Dispensing robot }
-tagline: { de: Ein Moving Head, der einschenkt., en: A moving head that pours. }
+category: { de: "Dosierroboter", en: "Dispensing robot" }
+tagline: { de: "Ein Moving Head, der einschenkt.", en: "A moving head that pours." }
 summary:
   de: Ein umgebauter Moving Head als automatisierter Getränke-Dosierroboter mit integrierter Waage, präziser Dosierung voreingestellter Mengen und Lichteffekten.
   en: A converted moving head turned automated drink-dispensing robot with an integrated scale, precise dosing of preset amounts and light effects.
+theme: { accent: "#c792ff", data: "#7de8f7", glow: "#3a2160" }
+specs:
+  - { label: { de: "Voreingestellte Mengen", en: "Preset amounts" }, value: "20 / 40 / 60", unit: ml, source: example }
+  - { label: { de: "Abweichung pro Glas", en: "Deviation per glass" }, value: "± 1", unit: ml, source: example }
+  - { label: { de: "Dauer pro Glas", en: "Time per glass" }, value: "5", unit: s, source: example }
+chapters:
+  - type: demo
+    demo: pour
+    example: true
+    title: { de: "Schenk dir einen ein.", en: "Pour yourself one." }
+    intro:
+      de: Beweg den Zeiger über die Bühne, der Kopf schaut mit. Dann Menge wählen und einschenken. Und ja, du darfst ihm auch das Glas klauen.
+      en: Move your pointer across the stage and the head follows. Then pick an amount and pour. And yes, you may steal its glass.
+  - type: system
+    example: true
+    title: { de: "So spielt alles zusammen", en: "How it works together" }
+    intro:
+      de: Tippe auf einen Block. Leuchtende Linien zeigen, womit er verbunden ist.
+      en: Tap a block. Glowing lines show what it is connected to.
+    nodes:
+      - id: control
+        col: 2
+        row: 2
+        label: { de: "Steuerung", en: "Controller" }
+        body: { de: "Das Gehirn. Vergleicht laufend das Gewicht mit der gewählten Menge und entscheidet, wann Schluss ist.", en: "The brain. Keeps comparing the weight with the chosen amount and decides when to stop." }
+      - id: input
+        col: 1
+        row: 1
+        label: { de: "Mengenwahl", en: "Amount selection" }
+        body: { de: "Hier wird eine der voreingestellten Mengen gewählt.", en: "This is where one of the preset amounts is chosen." }
+      - id: scale
+        col: 1
+        row: 3
+        label: { de: "Waage", en: "Scale" }
+        body: { de: "Steht unter dem Glas und meldet, wie viel schon drin ist. Ohne Glas kein Getränk.", en: "Sits under the glass and reports how much is in it. No glass, no drink." }
+      - id: head
+        col: 3
+        row: 1
+        label: { de: "Moving Head", en: "Moving head" }
+        body: { de: "Früher Bühnenlicht, heute Barkeeper. Bewegt sich zum Glas.", en: "Once a stage light, now a bartender. Moves to the glass." }
+      - id: pump
+        col: 3
+        row: 2
+        label: { de: "Dosierung", en: "Dosing" }
+        body: { de: "Lässt die Flüssigkeit laufen, erst zügig, dann in kleinen Schritten.", en: "Lets the liquid flow, quickly at first and then in small steps." }
+      - id: light
+        col: 3
+        row: 3
+        label: { de: "Lichteffekte", en: "Light effects" }
+        body: { de: "Zeigen, was gerade passiert. Und sehen gut aus.", en: "Show what is going on. And look good doing it." }
+    links: [[input, control], [scale, control], [control, head], [control, pump], [control, light]]
+  - type: steps
+    example: true
+    title: { de: "Vom Scheinwerfer zum Barkeeper", en: "From spotlight to bartender" }
+    steps:
+      - title: { de: "Die Idee", en: "The idea" }
+        body: { de: "Ein Moving Head kann sich schon bewegen und leuchten. Fehlt eigentlich nur noch das Getränk.", en: "A moving head can already move and shine. All it lacks is the drink." }
+      - title: { de: "Der Umbau", en: "The conversion" }
+        body: { de: "Hier erzähle ich, was raus musste, was rein kam und was beim ersten Versuch danebenging.", en: "This is where I will tell what had to go, what went in and what missed on the first try." }
+      - title: { de: "Das Feintuning", en: "The fine-tuning" }
+        body: { de: "Hier geht es darum, wie aus „ungefähr voll“ eine präzise Menge wurde.", en: "This is about how “roughly full” became a precise amount." }
+  - type: specs
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Vodka Head beim Einschenken", en: "Vodka Head pouring a drink" }
+      - { de: "Die eingebaute Waage", en: "The built-in scale" }
+      - { de: "Lichteffekte im Dunkeln", en: "Light effects in the dark" }

@@ -1,18 +1,37 @@
 ---
 /** Renders a project's chapters from content. New chapter type = schema entry + component + case here. */
 import type { CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { t, type Lang } from '../i18n/ui';
+import { hasExamples } from '../lib/examples';
+import ExampleTag from './ui/ExampleTag.astro';
 import Text from './chapters/Text.astro';
 import Specs from './chapters/Specs.astro';
 import Schematic from './chapters/Schematic.astro';
+import Demo from './chapters/Demo.astro';
+import System from './chapters/System.astro';
+import Steps from './chapters/Steps.astro';
+import Gallery from './chapters/Gallery.astro';
 
 interface Props { project: CollectionEntry<'projects'>; lang: Lang }
 const { project, lang } = Astro.props;
+const { theme } = project.data;
 ---
+{theme && <style is:global is:inline set:html={`:root{--accent:${theme.accent};--data:${theme.data};--glow:${theme.glow}}`} />}
+{hasExamples(project.data) && (
+  <aside class="example-notice"><ExampleTag lang={lang} /><p>{t(lang, 'example.notice')}</p></aside>
+)}
 {project.data.chapters.map((c) => {
   switch (c.type) {
     case 'text': return <Text lang={lang} chapter={c} />;
     case 'specs': return <Specs lang={lang} title={c.title} specs={project.data.specs} />;
     case 'schematic': return <Schematic lang={lang} chapter={c} />;
+    case 'demo': return <Demo lang={lang} chapter={c} />;
+    case 'system': return <System lang={lang} chapter={c} />;
+    case 'steps': return <Steps lang={lang} chapter={c} />;
+    case 'gallery': return <Gallery lang={lang} chapter={c} />;
   }
 })}
+<style>
+  .example-notice { display: flex; align-items: center; gap: 16px; padding: 16px var(--pad); border-block: 1px solid var(--line); background: var(--surface); }
+  .example-notice p { margin: 0; font-size: 15px; }
+</style>

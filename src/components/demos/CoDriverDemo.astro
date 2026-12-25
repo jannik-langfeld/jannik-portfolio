@@ -1,0 +1,19 @@
+---
+/** Slot for the Co-Driver demo built from the original code. Placeholder until that is approved. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<div class="slot">
+  <svg viewBox="0 0 800 360" aria-hidden="true">
+    <path d="M400 360C400 300 250 285 260 225S560 190 540 135 380 110 400 70" fill="none" stroke="#1d242e" stroke-width="60" />
+    <path d="M400 360C400 300 250 285 260 225S560 190 540 135 380 110 400 70" fill="none" stroke="#dfe6ee" stroke-width="3" stroke-dasharray="16 14" />
+    <path d="M330 292C282 274 255 258 260 225" fill="none" stroke="var(--data)" stroke-width="8" /><path d="M478 176C528 164 546 152 540 135" fill="none" stroke="var(--accent)" stroke-width="8" />
+  </svg>
+  <p>{lang === 'de' ? 'Hier kannst du Co-Driver bald selbst ausprobieren. Die Demo ist in Arbeit.' : 'You will soon be able to try Co-Driver right here. The demo is in progress.'}</p>
+</div>
+<style>
+  .slot { background: #0b0f14; }
+  svg { display: block; width: 100%; max-height: 50vh; }
+  p { margin: 0; padding: 20px; text-align: center; font-size: 18px; }
+</style>

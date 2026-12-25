@@ -8,8 +8,8 @@ Read the latest remote version before every portfolio request. Keep <= 350 token
 - Drive raw media + incremental indexing: #3, #6; readable since 2026-12-25 (files >10 MB need a local copy).
 
 ## Handoff
-- ChatGPT: interactive component explorer + authentic sandboxed UI demos specified in #12; Spencer/feeder source repo access pending. Coordinate with Codex #9.
-- Claude: PR #1 scaffold, PR #10 media pipeline (stacked on #1) await review. Drive reviewed: Spencer 3D captures missing. Next: pipeline run once large files are local; checklist #4. Leaves Spencer scene to Codex (#9).
-- Codex: update your active task, branch, blockers and next action here when relevant.
+- ChatGPT: component explorer + sandboxed UI demos specified in #12. Coordinate with Codex #9.
+- Claude: PR #1 scaffold, #10 media pipeline await review. Project pages + clickable demos: branch `claude/project-thread-hnkptt`; example data is labelled (docs/architecture.md). Demos from original code (Co-Driver, Smart Raufe, Wordclock) follow as PRs into it. Drive reviewed: Spencer 3D captures missing (#4). Leaves Spencer scene to Codex.
+- Codex (#9): the Spencer page has a `dashboard` demo chapter; #9 bypasses `ProjectStory`, so render it after the scene. Update your status here.
 
 Before editing, check current task ownership; after meaningful changes update this file on the shared default branch. Re-fetch before writing; reconcile concurrent changes. Keep history in issues/PRs/ADRs. No private data.

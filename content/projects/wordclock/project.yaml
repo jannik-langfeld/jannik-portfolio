@@ -1,0 +1,38 @@
+order: 3
+status: draft
+title: Wordclock
+category: { de: "Licht und Elektronik", en: "Light and electronics" }
+tagline: { de: "Diese Uhr redet Klartext.", en: "This clock spells it out." }
+summary:
+  de: Eine selbst gebaute Uhr, die die Zeit in Worten anzeigt, vom LED-Raster bis zur fertigen Front.
+  en: A self-built clock that shows the time in words, from the LED grid to the finished front.
+theme: { accent: "#ffb46e", data: "#ff8cc2", glow: "#4a3020" }
+specs:
+  - { label: { de: "LEDs", en: "LEDs" }, value: "114", source: example }
+  - { label: { de: "Kantenlänge", en: "Edge length" }, value: "45", unit: cm, source: example }
+chapters:
+  - type: demo
+    demo: wordclock
+    example: true
+    title: { de: "Zieh sie auseinander.", en: "Pull it apart." }
+    intro:
+      de: Die Uhr zeigt gerade deine echte Uhrzeit. Dreh an der Zeit, wechsle die Farbe und schau zwischen die Schichten. Buchstabenfeld und Aufbau sind hier noch frei erfunden.
+      en: The clock is showing your actual time. Turn the time, change the colour and look between the layers. Letter grid and construction are still made up here.
+  - type: steps
+    example: true
+    title: { de: "Vom Raster zur Uhr", en: "From grid to clock" }
+    steps:
+      - title: { de: "Buchstaben sortieren", en: "Sorting letters" }
+        body: { de: "Hier erzähle ich, wie alle Uhrzeiten in ein einziges Buchstabenfeld passen.", en: "This is where I will tell how every time of day fits into a single letter grid." }
+      - title: { de: "Licht in Schach halten", en: "Keeping light in check" }
+        body: { de: "Hier zeige ich, wie jede LED nur ihren eigenen Buchstaben beleuchtet.", en: "This is where I will show how each LED lights only its own letter." }
+      - title: { de: "An die Wand damit", en: "Up on the wall" }
+        body: { de: "Hier hängt die fertige Uhr. Pünktlich, zumindest meistens.", en: "This is where the finished clock hangs. On time, at least mostly." }
+  - type: specs
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die fertige Uhr", en: "The finished clock" }
+      - { de: "Das LED-Raster", en: "The LED grid" }
+      - { de: "Der Zusammenbau", en: "Putting it together" }

@@ -1,0 +1,30 @@
+order: 5
+status: draft
+title: Co-Driver
+category: { de: "App fürs Motorrad", en: "Motorcycle app" }
+tagline: { de: "Der Beifahrer, der die Kurven kennt.", en: "The passenger who knows the bends." }
+summary:
+  de: Ein digitaler Beifahrer fürs Motorrad, der die nächsten Kurven ankündigt.
+  en: A digital co-driver for the motorcycle that announces the bends ahead.
+theme: { accent: "#ffa33f", data: "#4fb8e8", glow: "#16364a" }
+chapters:
+  - type: demo
+    demo: co-driver
+    example: true
+    title: { de: "Fahr eine Runde mit.", en: "Come along for a ride." }
+    intro:
+      de: Linkskurven sind blau, Rechtskurven orange.
+      en: Left-hand bends are blue, right-hand bends are orange.
+  - type: steps
+    example: true
+    title: { de: "Von der Tour zur App", en: "From road trip to app" }
+    steps:
+      - title: { de: "Die Idee", en: "The idea" }
+        body: { de: "Im Rallyeauto sitzt jemand daneben und sagt die Kurven an. Auf dem Motorrad ist da kein Platz. Hier erzähle ich, wie daraus ein Projekt wurde.", en: "In a rally car someone sits next to you and calls the bends. A motorcycle has no room for that. This is where I will tell how it became a project." }
+      - title: { de: "Die erste Testfahrt", en: "The first test ride" }
+        body: { de: "Hier kommt hin, was auf der Straße anders war als am Schreibtisch.", en: "This is where I will describe what was different on the road than at the desk." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Co-Driver unterwegs", en: "Co-Driver on the road" }
+      - { de: "Die App im Einsatz", en: "The app in use" }

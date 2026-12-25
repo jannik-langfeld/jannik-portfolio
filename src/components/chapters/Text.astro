@@ -1,9 +1,11 @@
 ---
 import type { Lang } from '../../i18n/ui';
-interface Props { lang: Lang; chapter: { title: { de: string; en: string }; body: { de: string; en: string } } }
+import ExampleTag from '../ui/ExampleTag.astro';
+interface Props { lang: Lang; chapter: { title: { de: string; en: string }; body: { de: string; en: string }; example: boolean } }
 const { lang, chapter } = Astro.props;
 ---
 <section class="section">
+  {chapter.example && <ExampleTag lang={lang} />}
   <h2>{chapter.title[lang]}</h2>
   <p class="muted">{chapter.body[lang]}</p>
 </section>

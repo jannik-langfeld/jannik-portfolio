@@ -1,0 +1,150 @@
+---
+/** Vodka Head simulation: aim the head, pick an amount, pour. Drawing and amounts are illustrative. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    alt: 'Illustration: ein Moving Head hängt über einem Glas auf einer Waage',
+    amount: 'Menge', light: 'Licht', colors: ['Violett', 'Cyan', 'Rot', 'Grün'],
+    pour: 'Einschenken', empty: 'Glas leeren', take: 'Glas wegnehmen', put: 'Glas hinstellen',
+    idle: 'Bereit. Der Kopf folgt deinem Zeiger.', aim: 'Ziel erfasst …', pouring: 'Schenkt ein …',
+    done: 'Punktlandung. Zum Wohl!', noGlass: 'Kein Glas auf der Waage. Der Tisch bleibt trocken.', full: 'Das Glas ist voll genug. Erst leeren, dann nachschenken.',
+  },
+  en: {
+    alt: 'Illustration: a moving head hanging above a glass on a scale',
+    amount: 'Amount', light: 'Light', colors: ['Violet', 'Cyan', 'Red', 'Green'],
+    pour: 'Pour', empty: 'Empty the glass', take: 'Take the glass away', put: 'Put the glass back',
+    idle: 'Ready. The head follows your pointer.', aim: 'Target locked …', pouring: 'Pouring …',
+    done: 'Right on the mark. Cheers!', noGlass: 'No glass on the scale. The table stays dry.', full: 'That glass is full enough. Empty it before the next round.',
+  },
+}[lang];
+const colors = ['#b56bff', '#4de8ff', '#ff4d6d', '#63f59a'];
+const amounts = [20, 40, 60];
+---
+<div data-pour data-copy={JSON.stringify(copy)}>
+  <svg viewBox="0 0 800 500" role="img" aria-label={copy.alt} style={`--beam:${colors[0]}`}>
+    <defs>
+      <linearGradient id="pour-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--beam)" stop-opacity=".85" /><stop offset="1" stop-color="var(--beam)" stop-opacity="0" /></linearGradient>
+      <linearGradient id="pour-shell"><stop stop-color="#15181f" /><stop offset=".35" stop-color="#454c5b" /><stop offset="1" stop-color="#101319" /></linearGradient>
+      <radialGradient id="pour-lens"><stop stop-color="#fff" /><stop offset=".45" stop-color="var(--beam)" /><stop offset="1" stop-color="#0b0e13" /></radialGradient>
+      <radialGradient id="pour-pool"><stop stop-color="var(--beam)" stop-opacity=".5" /><stop offset="1" stop-color="var(--beam)" stop-opacity="0" /></radialGradient>
+      <clipPath id="pour-glass"><path d="M356 300 364 408Q365 414 371 414H429Q435 414 436 408L444 300Z" /></clipPath>
+    </defs>
+    <rect x="-600" width="2000" height="500" fill="#090b11" />
+    <rect x="-600" y="426" width="2000" height="74" fill="#12151d" /><path d="M-600 426H1400" stroke="#2c3341" />
+    <ellipse data-pool cx="400" cy="428" rx="150" ry="22" fill="url(#pour-pool)" />
+    <g stroke="#39404e" stroke-width="5" fill="none"><path d="M-600 14H1400M-600 44H1400" /><path d="M-600 44 -560 14 -520 44 -480 14 -440 44 -400 14 -360 44 -320 14 -280 44 -240 14 -200 44 -160 14 -120 44 -80 14 -40 44 0 14 40 44 80 14 120 44 160 14 200 44 240 14 280 44 320 14 360 44 400 14 440 44 480 14 520 44 560 14 600 44 640 14 680 44 720 14 760 44 800 14 840 44 880 14 920 44 960 14 1000 44 1040 14 1080 44 1120 14 1160 44 1200 14 1240 44 1280 14 1320 44 1360 14 1400 44" stroke-width="3" /></g>
+    <g data-head transform="rotate(0 400 150)">
+      <path data-beam d="M376 214 270 720H530L424 214Z" fill="url(#pour-beam)" />
+      <rect x="354" y="98" width="92" height="104" rx="20" fill="url(#pour-shell)" stroke="#5b6474" />
+      <path d="M366 122H434M366 134H434M366 146H434" stroke="#0b0e13" stroke-width="4" />
+      <path d="M362 196H438L430 216H370Z" fill="#242a35" stroke="#5b6474" />
+      <ellipse cx="400" cy="215" rx="28" ry="8" fill="url(#pour-lens)" />
+    </g>
+    <path d="M338 60H462V78H452V160A12 12 0 0 1 428 160V88H372V160A12 12 0 0 1 348 160V78H338Z" fill="#262c38" stroke="#667083" />
+    <circle cx="360" cy="150" r="6" fill="#8b95a7" /><circle cx="440" cy="150" r="6" fill="#8b95a7" />
+    <rect data-stream x="397" y="218" width="6" height="0" rx="3" fill="#dff5ff" />
+    <g data-glass>
+      <g clip-path="url(#pour-glass)"><rect data-liquid x="350" y="414" width="100" height="0" fill="var(--beam)" opacity=".55" /><rect data-surface x="350" y="414" width="100" height="3" fill="#fff" opacity="0" /></g>
+      <path d="M356 300 364 408Q365 414 371 414H429Q435 414 436 408L444 300" fill="#ffffff0d" stroke="#d7e6f2" stroke-width="2.5" /><path d="M368 312 373 396" stroke="#fff" opacity=".4" stroke-width="3" />
+    </g>
+    <rect x="318" y="416" width="164" height="10" rx="3" fill="#7b8596" /><path d="M306 426H494L506 474H294Z" fill="#1e2430" stroke="#4d5768" />
+    <rect x="348" y="435" width="104" height="30" rx="3" fill="#05070a" />
+    <text data-read x="400" y="457" text-anchor="middle" fill="var(--beam)" font-family="ui-monospace, monospace" font-size="21">0 ml</text>
+  </svg>
+  <p class="status" role="status" data-status>{copy.idle}</p>
+  <div class="controls">
+    <fieldset><legend>{copy.amount}</legend>{amounts.map((a) => <button type="button" class="btn" data-amount={a} aria-pressed={a === 40 ? 'true' : 'false'}>{a} ml</button>)}</fieldset>
+    <fieldset><legend>{copy.light}</legend>{colors.map((c, i) => <button type="button" class="btn swatch" data-color={c} aria-label={copy.colors[i]} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${c}`}></button>)}</fieldset>
+    <fieldset>
+      <button type="button" class="btn primary" data-go>{copy.pour}</button>
+      <button type="button" class="btn" data-empty>{copy.empty}</button>
+      <button type="button" class="btn" data-toggle>{copy.take}</button>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  const PIVOT_Y = 150, GLASS_TOP = 300, GLASS_BOTTOM = 414, CAPACITY = 100; // ml, illustrative
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pour]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const svg = $<SVGSVGElement>('svg');
+    const [head, beam, pool, stream, glass, liquid, surface, read] = ['head', 'beam', 'pool', 'stream', 'glass', 'liquid', 'surface', 'read'].map((n) => $<SVGElement>(`[data-${n}]`));
+    const [status, go, empty, toggle] = ['status', 'go', 'empty', 'toggle'].map((n) => $<HTMLButtonElement>(`[data-${n}]`));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let phase: 'idle' | 'aim' | 'pour' | 'party' = 'idle';
+    let angle = 0, pointer: number | null = null, ml = 0, target = 0, amount = 40, hasGlass = true, partyUntil = 0, last = 0, frame = 0;
+
+    const draw = () => {
+      head.setAttribute('transform', `rotate(${angle.toFixed(2)} 400 ${PIVOT_Y})`);
+      const x = 400 - Math.tan((angle * Math.PI) / 180) * (426 - PIVOT_Y);
+      pool.setAttribute('cx', x.toFixed(1));
+      beam.setAttribute('opacity', phase === 'pour' ? '.55' : '1');
+      const h = (ml / CAPACITY) * (GLASS_BOTTOM - GLASS_TOP);
+      const top = GLASS_BOTTOM - h;
+      liquid.setAttribute('y', String(top)); liquid.setAttribute('height', String(h));
+      surface.setAttribute('y', String(top)); surface.setAttribute('opacity', ml > 0 ? '.7' : '0');
+      stream.setAttribute('height', phase === 'pour' ? String(top - 218) : '0');
+      glass.setAttribute('visibility', hasGlass ? 'visible' : 'hidden');
+      read.textContent = `${hasGlass ? Math.round(ml) : 0} ml`;
+      const busy = phase === 'aim' || phase === 'pour';
+      go.disabled = empty.disabled = toggle.disabled = busy;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const busy = phase === 'aim' || phase === 'pour';
+      const goal = busy ? 0 : phase === 'party' ? Math.sin(now / 160) * 34 : pointer ?? Math.sin(now / 1500) * 26;
+      angle += (goal - angle) * Math.min(1, dt * (phase === 'party' ? 14 : 6));
+      if (phase === 'aim' && Math.abs(angle) < 0.4) { angle = 0; phase = 'pour'; status.textContent = copy.pouring; }
+      if (phase === 'pour') {
+        // Fast at first, gentle at the end, so it lands on the mark.
+        ml = Math.min(target, ml + Math.max(2.5, Math.min(26, (target - ml) * 2)) * dt);
+        if (ml >= target) { phase = 'party'; partyUntil = now + 1800; status.textContent = copy.done; }
+      }
+      if (phase === 'party' && now > partyUntil) phase = 'idle';
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!frame && !reduced.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(svg);
+
+    svg.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect();
+      const k = Math.min(r.width / 800, r.height / 500); // drawing is centred in the box
+      const x = (e.clientX - r.left - r.width / 2) / k, y = (e.clientY - r.top - r.height / 2) / k + 250 - PIVOT_Y;
+      pointer = Math.max(-58, Math.min(58, (-Math.atan2(x, Math.max(40, y)) * 180) / Math.PI));
+    });
+    svg.addEventListener('pointerleave', () => { pointer = null; });
+    const pick = (attr: string, onPick: (v: string) => void) => {
+      const all = [...root.querySelectorAll<HTMLElement>(`[data-${attr}]`)];
+      for (const b of all) b.addEventListener('click', () => { for (const o of all) o.setAttribute('aria-pressed', String(o === b)); onPick(b.dataset[attr]!); });
+    };
+    pick('amount', (v) => { amount = Number(v); });
+    pick('color', (v) => svg.style.setProperty('--beam', v));
+    go.addEventListener('click', () => {
+      if (!hasGlass) { status.textContent = copy.noGlass; return; }
+      if (ml + amount > CAPACITY) { status.textContent = copy.full; return; }
+      target = ml + amount;
+      if (reduced.matches) { ml = target; status.textContent = copy.done; draw(); return; }
+      phase = 'aim'; status.textContent = copy.aim; draw();
+    });
+    empty.addEventListener('click', () => { ml = 0; status.textContent = copy.idle; draw(); });
+    toggle.addEventListener('click', () => {
+      hasGlass = !hasGlass; ml = 0;
+      toggle.textContent = hasGlass ? copy.take : copy.put;
+      status.textContent = hasGlass ? copy.idle : copy.noGlass;
+      draw();
+    });
+    draw();
+  }
+</script>
+
+<style>
+  svg { display: block; width: 100%; max-height: 68vh; background: #090b11; touch-action: pan-y; }
+  [data-beam] { mix-blend-mode: screen; }
+  .swatch { width: 44px; padding: 0; background: var(--c) !important; }
+  .swatch[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>

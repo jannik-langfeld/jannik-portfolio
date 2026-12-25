@@ -1,0 +1,83 @@
+---
+/** Clickable block diagram: pick a block, see what it does and what it talks to. Without JS all descriptions are listed. */
+import type { Lang } from '../../i18n/ui';
+import ExampleTag from '../ui/ExampleTag.astro';
+type T = { de: string; en: string };
+interface Props {
+  lang: Lang;
+  chapter: { title: T; intro: T; example: boolean; nodes: { id: string; col: number; row: number; label: T; body: T }[]; links: [string, string][] };
+}
+const { lang, chapter } = Astro.props;
+const rows = Math.max(...chapter.nodes.map((n) => n.row));
+const pos = (n: { col: number; row: number }) => ({ x: ((n.col - 0.5) / 3) * 100, y: ((n.row - 0.5) / rows) * 100 });
+const at = (id: string) => pos(chapter.nodes.find((n) => n.id === id)!);
+---
+<section class="section">
+  {chapter.example && <ExampleTag lang={lang} />}
+  <h2>{chapter.title[lang]}</h2>
+  <p class="muted intro">{chapter.intro[lang]}</p>
+  <div class="system" data-system>
+    <div class="map" style={`--rows:${rows}`}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {chapter.links.map(([a, b]) => {
+          const [p, q] = [at(a), at(b)];
+          return <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} data-from={a} data-to={b} />;
+        })}
+      </svg>
+      {chapter.nodes.map((n) => (
+        <button type="button" data-node={n.id} style={`left:${pos(n).x}%;top:${pos(n).y}%`}>{n.label[lang]}</button>
+      ))}
+    </div>
+    <div class="details" aria-live="polite">
+      {chapter.nodes.map((n) => <div data-detail={n.id}><h3>{n.label[lang]}</h3><p class="muted">{n.body[lang]}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-system]')) {
+    const nodes = [...root.querySelectorAll<HTMLButtonElement>('[data-node]')];
+    const lines = [...root.querySelectorAll<SVGLineElement>('line')];
+    const details = [...root.querySelectorAll<HTMLElement>('[data-detail]')];
+    const select = (id: string) => {
+      const near = new Set([id]);
+      for (const l of lines) {
+        const { from, to } = l.dataset;
+        const on = from === id || to === id;
+        l.toggleAttribute('data-on', on);
+        if (on) near.add(from!).add(to!);
+      }
+      for (const n of nodes) {
+        n.setAttribute('aria-pressed', String(n.dataset.node === id));
+        n.toggleAttribute('data-near', near.has(n.dataset.node!));
+      }
+      for (const d of details) d.hidden = d.dataset.detail !== id;
+    };
+    for (const n of nodes) n.addEventListener('click', () => select(n.dataset.node!));
+    root.classList.add('is-live');
+    select(nodes[0].dataset.node!);
+  }
+</script>
+
+<style>
+  .intro { max-width: 640px; }
+  .system { display: grid; grid-template-columns: 1.7fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; margin-top: 32px; }
+  .map { position: relative; height: calc(var(--rows) * 116px); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  line { stroke: var(--line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  line[data-on] { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 7; animation: flow 0.9s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -12; } }
+  button { position: absolute; translate: -50% -50%; width: min(30%, 190px); min-height: 60px; padding: 8px; font: 500 15px/1.25 var(--font-sans); hyphens: auto; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; transition: background 0.2s, border-color 0.2s; }
+  .is-live button { cursor: pointer; }
+  button:hover, button[data-near] { border-color: var(--accent); }
+  button[aria-pressed='true'] { background: var(--accent); color: var(--bg); }
+  .details { display: grid; gap: 20px; }
+  .is-live .details { min-height: 170px; align-content: center; }
+  h3 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; }
+  .details p { margin: 0; }
+  @media (max-width: 800px) {
+    .system { grid-template-columns: 1fr; }
+    .map { height: calc(var(--rows) * 92px); }
+    button { font-size: 13px; padding: 6px 4px; }
+  }
+</style>

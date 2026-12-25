@@ -1,8 +1,76 @@
-order: 3
+order: 4
 status: draft
-title: Automatisierte Pferderaufe
-category: { de: Automatisierung, en: Automation }
-tagline: { de: Automatisierung im Stall., en: Automation in the stable. }
+title: Smart Raufe
+category: { de: "Automatisierung", en: "Automation" }
+tagline: { de: "Automatisierung im Stall.", en: "Automation in the stable." }
 summary:
   de: Ein Automatisierungsprojekt mit motorisierten Elementen, elektronischer Steuerung und verschiedenen Bedienmöglichkeiten.
   en: An automation project with motorised elements, electronic control and several ways to operate it.
+theme: { accent: "#e2b04a", data: "#9bc58e", glow: "#29402c" }
+specs:
+  - { label: { de: "Öffnungszeiten pro Tag", en: "Openings per day" }, value: "3", source: example }
+  - { label: { de: "Dauer zum Öffnen", en: "Time to open" }, value: "12", unit: s, source: example }
+chapters:
+  - type: demo
+    demo: smart-raufe
+    example: true
+    title: { de: "Du bist der Stalldienst.", en: "You run the stable." }
+    intro:
+      de: Stell den Fressplan ein und lass einen ganzen Tag durchlaufen. Oder übernimm im Handbetrieb selbst. Das Pferd hat zu allem eine Meinung.
+      en: Set the feeding plan and let a whole day run. Or take over in manual mode. The horse has an opinion on everything.
+  - type: system
+    example: true
+    title: { de: "Vom Plan zur offenen Klappe", en: "From plan to open shutter" }
+    intro:
+      de: Tippe auf einen Block. Leuchtende Linien zeigen, womit er verbunden ist.
+      en: Tap a block. Glowing lines show what it is connected to.
+    nodes:
+      - id: control
+        col: 2
+        row: 2
+        label: { de: "Steuerung", en: "Controller" }
+        body: { de: "Kennt die Uhrzeit und den Plan und gibt dem Antrieb Bescheid.", en: "Knows the time and the plan and tells the drive what to do." }
+      - id: web
+        col: 1
+        row: 1
+        label: { de: "Bedienung am Handy", en: "Phone control" }
+        body: { de: "Plan ändern, ohne in Gummistiefel zu steigen.", en: "Change the plan without putting on wellies." }
+      - id: button
+        col: 1
+        row: 2
+        label: { de: "Bedienung vor Ort", en: "On-site control" }
+        body: { de: "Für alle, die gerade sowieso im Stall stehen.", en: "For everyone who is in the stable anyway." }
+      - id: plan
+        col: 1
+        row: 3
+        label: { de: "Fressplan", en: "Feeding plan" }
+        body: { de: "Legt fest, wann das Heu erreichbar ist.", en: "Defines when the hay is accessible." }
+      - id: motor
+        col: 3
+        row: 2
+        label: { de: "Antrieb", en: "Drive" }
+        body: { de: "Bewegt die motorisierten Teile der Raufe.", en: "Moves the motorised parts of the rack." }
+      - id: rack
+        col: 3
+        row: 3
+        label: { de: "Raufe", en: "Hay rack" }
+        body: { de: "Der wichtigste Teil, zumindest aus Sicht der Pferde.", en: "The most important part, at least from the horses' point of view." }
+    links: [[web, control], [button, control], [plan, control], [control, motor], [motor, rack]]
+  - type: steps
+    example: true
+    title: { de: "Technik trifft Stallalltag", en: "Engineering meets stable life" }
+    steps:
+      - title: { de: "Das Problem", en: "The problem" }
+        body: { de: "Hier steht, warum die Raufe überhaupt automatisch werden sollte.", en: "This is where I will explain why the rack should be automatic in the first place." }
+      - title: { de: "Der erste Aufbau", en: "The first build" }
+        body: { de: "Hier zeige ich Mechanik und Elektronik der ersten Version.", en: "This is where I will show the mechanics and electronics of the first version." }
+      - title: { de: "Der Praxistest", en: "The field test" }
+        body: { de: "Hier berichten die kritischsten Testpersonen des Projekts. Sie haben vier Hufe.", en: "Here the project's toughest testers report back. They have four hooves." }
+  - type: specs
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die Raufe im Einsatz", en: "The rack in use" }
+      - { de: "Antrieb und Mechanik", en: "Drive and mechanics" }
+      - { de: "Die Bedienoberfläche", en: "The user interface" }

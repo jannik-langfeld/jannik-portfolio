@@ -1,0 +1,83 @@
+---
+/** Wordclock simulation: real current time, time slider and an exploded view of illustrative layers. */
+import type { Lang } from '../../i18n/ui';
+import { cellsAt, grids } from '../../lib/wordclock';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: { alt: 'Wortuhr', time: 'Uhrzeit', now: 'Jetzt', explode: 'Auseinanderziehen', color: 'Farbe', colors: ['Warmweiß', 'Eisblau', 'Koralle', 'Grün'], layers: ['Rückwand', 'LEDs', 'Lichtraster', 'Front'] },
+  en: { alt: 'Word clock', time: 'Time of day', now: 'Now', explode: 'Pull apart', color: 'Colour', colors: ['Warm white', 'Ice blue', 'Coral', 'Green'], layers: ['Back panel', 'LEDs', 'Light grid', 'Front'] },
+}[lang];
+const letters = grids[lang].flatMap((r) => [...r]);
+const lit = new Set(cellsAt(lang, 610));
+const colors = ['#ffdca8', '#8fdcff', '#ff8570', '#86f0a2'];
+---
+<div class="wordclock" data-wordclock={lang} style={`--c:${colors[0]};--e:0`}>
+  <div class="scene" role="img" aria-label={copy.alt} data-scene>
+    <div class="clock">
+      <div class="layer back"><b>{copy.layers[0]}</b></div>
+      <div class="layer leds"><b>{copy.layers[1]}</b>{letters.map((_, i) => <i class:list={{ on: lit.has(i) }} data-led></i>)}</div>
+      <div class="layer raster"><b>{copy.layers[2]}</b></div>
+      <div class="layer front"><b>{copy.layers[3]}</b>{letters.map((l, i) => <span class:list={{ on: lit.has(i) }} data-letter>{l}</span>)}{[0, 1, 2, 3].map(() => <em data-minute></em>)}</div>
+    </div>
+  </div>
+  <p class="status" data-status>10:10</p>
+  <div class="controls">
+    <label><span class="label">{copy.time}</span><input type="range" min="0" max="1439" value="610" data-time /></label>
+    <button type="button" class="btn primary" data-now aria-pressed="false">{copy.now}</button>
+    <label><span class="label">{copy.explode}</span><input type="range" min="0" max="100" value="0" data-explode /></label>
+    <fieldset><legend>{copy.color}</legend>{colors.map((c, i) => <button type="button" class="btn swatch" data-color={c} aria-label={copy.colors[i]} aria-pressed={i === 0 ? 'true' : 'false'} style={`--s:${c}`}></button>)}</fieldset>
+  </div>
+</div>
+
+<script>
+  import { cellsAt, wordsAt } from '../../lib/wordclock';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-wordclock]')) {
+    const lang = root.dataset.wordclock as 'de' | 'en';
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
+    const all = (s: string) => [...root.querySelectorAll<HTMLElement>(`[data-${s}]`)];
+    const time = $<HTMLInputElement>('time'), explode = $<HTMLInputElement>('explode'), now = $<HTMLButtonElement>('now'), status = $<HTMLElement>('status'), scene = $<HTMLElement>('scene');
+    const letters = all('letter'), leds = all('led'), dots = all('minute'), swatches = all('color');
+    let live = true;
+    const draw = (minutes: number) => {
+      const on = new Set(cellsAt(lang, minutes));
+      for (const list of [letters, leds]) list.forEach((el, i) => el.classList.toggle('on', on.has(i)));
+      dots.forEach((d, i) => d.classList.toggle('on', i < minutes % 5));
+      const t = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+      const words = wordsAt(lang, minutes).map(([, w]) => w).join(' ').replace('OCLOCK', 'O’CLOCK');
+      status.textContent = `${t} · ${words}`;
+      scene.setAttribute('aria-label', words);
+      time.value = String(minutes); time.setAttribute('aria-valuetext', t);
+    };
+    const sync = () => { if (!live) return; const d = new Date(); draw(d.getHours() * 60 + d.getMinutes()); };
+    const setLive = (on: boolean) => { live = on; now.setAttribute('aria-pressed', String(on)); sync(); };
+    time.addEventListener('input', () => { setLive(false); draw(Number(time.value)); });
+    now.addEventListener('click', () => setLive(true));
+    explode.addEventListener('input', () => root.style.setProperty('--e', String(Number(explode.value) / 100)));
+    for (const s of swatches) s.addEventListener('click', () => { root.style.setProperty('--c', s.dataset.color!); for (const o of swatches) o.setAttribute('aria-pressed', String(o === s)); });
+    setInterval(sync, 5000);
+    setLive(true);
+  }
+</script>
+
+<style>
+  .scene { height: clamp(400px, 66vw, 600px); display: grid; place-items: center; perspective: 1500px; overflow: hidden; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 20%, #0c0d10), #0a0b0e 68%); }
+  .clock { --size: min(66vw, 440px); position: relative; width: var(--size); height: var(--size); transform-style: preserve-3d; transform: rotateX(calc(var(--e) * 14deg)) rotateY(calc(var(--e) * -48deg)) scale(calc(1 - var(--e) * 0.22)); }
+  .layer { position: absolute; inset: 0; border-radius: 6px; display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(10, 1fr); padding: 7%; transform: translateZ(calc(var(--e) * var(--z) * var(--size))); }
+  .layer b { position: absolute; left: 0; top: -34px; font-weight: 500; font-size: 18px; color: var(--ink); opacity: calc(var(--e) * 3 - 1); }
+  .back { --z: -0.62; background: linear-gradient(135deg, #6d4c30, #4b331f); border: 1px solid #8f6844; }
+  .leds { --z: -0.2; background: #10241bd9; border: 1px solid #2f5a45; }
+  .leds i { place-self: center; width: 34%; aspect-ratio: 1; border-radius: 2px; background: #e8ecef55; }
+  .leds i.on { background: var(--c); box-shadow: 0 0 14px 3px var(--c); }
+  .raster { --z: 0.2; border: 1px solid #d5d9de; background: linear-gradient(90deg, #d5d9de 1.5px, transparent 1.5px) 7.7% 0 / calc(86% / 11) 100%, linear-gradient(#d5d9de 1.5px, transparent 1.5px) 0 8% / 100% calc(86% / 10); opacity: calc(var(--e) * 4); }
+  .front { --z: 0.62; background: rgb(17 18 22 / calc(1 - var(--e) * 0.28)); border: 1px solid #3a3d45; box-shadow: 0 0 60px -20px var(--c); }
+  .front span { place-self: center; font: 500 calc(var(--size) * 0.056) / 1 var(--font-sans); color: #383c45; transition: color 0.4s, text-shadow 0.4s; }
+  .front span.on { color: var(--c); text-shadow: 0 0 16px var(--c); }
+  em { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #383c45; }
+  em.on { background: var(--c); box-shadow: 0 0 10px 2px var(--c); }
+  em:nth-last-of-type(4) { left: 3%; top: 3%; } em:nth-last-of-type(3) { right: 3%; top: 3%; } em:nth-last-of-type(2) { right: 3%; bottom: 3%; } em:nth-last-of-type(1) { left: 3%; bottom: 3%; }
+  label { flex: 1 1 200px; } label .label { display: block; }
+  input { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+  .swatch { width: 44px; padding: 0; background: var(--s) !important; }
+  .swatch[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>

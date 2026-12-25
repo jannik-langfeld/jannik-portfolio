@@ -1,0 +1,22 @@
+---
+import type { Lang } from '../../i18n/ui';
+import ExampleTag from '../ui/ExampleTag.astro';
+type T = { de: string; en: string };
+interface Props { lang: Lang; chapter: { title: T; example: boolean; steps: { title: T; body: T }[] } }
+const { lang, chapter } = Astro.props;
+---
+<section class="section">
+  {chapter.example && <ExampleTag lang={lang} />}
+  <h2>{chapter.title[lang]}</h2>
+  <ol>
+    {chapter.steps.map((s) => <li><h3>{s.title[lang]}</h3><p class="muted">{s.body[lang]}</p></li>)}
+  </ol>
+</section>
+<style>
+  ol { list-style: none; margin: 0; padding: 0; max-width: 760px; counter-reset: step; }
+  li { counter-increment: step; position: relative; padding: 0 0 36px 64px; }
+  li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); font-family: var(--font-mono); font-size: 14px; }
+  li:not(:last-child)::after { content: ''; position: absolute; left: 18px; top: 36px; bottom: 0; border-left: 1px solid var(--line); }
+  h3 { margin: 0 0 6px; font-size: 22px; line-height: 36px; }
+  p { margin: 0; }
+</style>

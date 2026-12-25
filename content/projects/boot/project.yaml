@@ -1,0 +1,35 @@
+order: 6
+status: draft
+title: Boot & Motor
+category: { de: "Holzbau und Antrieb", en: "Woodwork and propulsion" }
+tagline: { de: "Erst schwimmen, dann Gas geben.", en: "Float first, then full throttle." }
+summary:
+  de: Ein selbst gebautes Holzboot, vom Zuschnitt bis zur Fahrt auf dem See, und ein selbst gebauter Antrieb fürs Kanu.
+  en: A self-built wooden boat, from cutting the wood to a trip on the lake, and a self-built drive for a canoe.
+theme: { accent: "#ff9d6b", data: "#6fd6d2", glow: "#12484f" }
+chapters:
+  - type: demo
+    demo: boat
+    example: true
+    title: { de: "Leinen los.", en: "Cast off." }
+    intro:
+      de: Ein Kanu mit Motor, ein See und fünf Bojen. Fahrverhalten und See sind ausgedacht, der Ehrgeiz ist echt.
+      en: A canoe with a motor, a lake and five buoys. Handling and lake are made up, the ambition is real.
+  - type: steps
+    example: true
+    title: { de: "Vom Brett aufs Wasser", en: "From board to water" }
+    steps:
+      - title: { de: "Zuschnitt", en: "Cutting" }
+        body: { de: "Hier zeige ich Plan und Material.", en: "This is where I will show the plan and the material." }
+      - title: { de: "Zusammenbau", en: "Assembly" }
+        body: { de: "Hier geht es um die Frage, wie man Holz dazu bringt, dicht zu bleiben.", en: "This is about how to persuade wood to stay watertight." }
+      - title: { de: "Jungfernfahrt", en: "Maiden voyage" }
+        body: { de: "Hier steht, ob alle trocken geblieben sind.", en: "This is where you will learn whether everyone stayed dry." }
+      - title: { de: "Der Motor", en: "The motor" }
+        body: { de: "Hier bekommt das Kanu seinen eigenen Antrieb. Paddeln war gestern.", en: "This is where the canoe gets its own drive. Paddling is so last season." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Das Boot auf dem See", en: "The boat on the lake" }
+      - { de: "Der Bau in der Werkstatt", en: "Building it in the workshop" }
+      - { de: "Der Motor am Kanu", en: "The motor on the canoe" }
