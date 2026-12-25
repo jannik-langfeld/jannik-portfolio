@@ -1,0 +1,25 @@
+---
+import { t, otherLang, languages, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const other = otherLang(lang);
+---
+<header>
+  <a class="brand" href={`/${lang}/`} aria-label="Jannik Langfeld">JL<span>.</span></a>
+  <nav aria-label="Main">
+    <a href={`/${lang}/projects/`}>{t(lang, 'nav.projects')}</a>
+    <a href={`/${lang}/#career`}>{t(lang, 'nav.career')}</a>
+    <a href={`/${lang}/about/`}>{t(lang, 'nav.about')}</a>
+    <!-- TODO: CV PDF + contact link once Jannik supplies them (recruiter fast lane, see docs/vision.md) -->
+    <a class="lang" href={`/${other}${path}`} hreflang={other} lang={other} aria-label={languages[other]}>{other.toUpperCase()}</a>
+  </nav>
+</header>
+<style>
+  header { position: fixed; z-index: 5; inset: 0 0 auto; height: var(--header-h); display: flex; justify-content: space-between; align-items: center; padding: 0 var(--pad); background: #0b0e13e8; border-bottom: 1px solid #ffffff15; backdrop-filter: blur(16px); }
+  a { text-decoration: none; }
+  .brand { font-weight: 900; font-size: 26px; letter-spacing: -3px; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; align-items: center; gap: clamp(12px, 3vw, 34px); font-size: 14px; }
+  .lang { border: 1px solid #536071; padding: 5px 10px; font-family: var(--font-mono); font-size: 12px; }
+</style>

@@ -1,0 +1,8 @@
+order: 3
+status: draft
+title: Automatisierte Pferderaufe
+category: { de: Automatisierung, en: Automation }
+tagline: { de: Automatisierung im Stall., en: Automation in the stable. }
+summary:
+  de: Ein Automatisierungsprojekt mit motorisierten Elementen, elektronischer Steuerung und verschiedenen Bedienmöglichkeiten.
+  en: An automation project with motorised elements, electronic control and several ways to operate it.

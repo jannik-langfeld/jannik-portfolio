@@ -1,0 +1,32 @@
+/* Design tokens: provisional, see docs/vision.md */
+:root {
+  color-scheme: dark;
+  --bg: #0b0e13;
+  --surface: #141a22;
+  --line: #394453;
+  --ink: #eef1f5;
+  --muted: #a3afbf;
+  --accent: #ff854a; /* signal orange: action, focus */
+  --data: #8ce4ef; /* cyan: annotations, data */
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --pad: clamp(20px, 6vw, 90px);
+  --header-h: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-sans); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.eyebrow { font: 12px/1.5 var(--font-mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--muted); }
+.section { padding: clamp(40px, 8vw, 120px) var(--pad); }
+.section h2 { font-size: clamp(32px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.05em; margin: 12px 0 24px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 10; background: var(--bg); padding: 8px 12px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

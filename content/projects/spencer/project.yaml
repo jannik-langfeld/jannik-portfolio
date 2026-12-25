@@ -1,0 +1,36 @@
+# Spencer – Elektrokart, also known as the "Cyberpunk Kettcar" (same vehicle, #7).
+# Only verified facts here; see docs/spencer.md.
+order: 1
+status: draft
+title: Spencer
+category: { de: Elektrokart, en: Electric kart }
+tagline: { de: Ein Kart. Eine Idee., en: One kart. One idea. }
+summary:
+  de: Ein selbst gebautes Elektrokart auf Basis eines umfangreich umgebauten Kettcars (auch „Cyberpunk Kettcar“), mit eigenem WLAN, Internetverbindung, GPS, Datenlogging, Sprachbefehlen und integrierter KI.
+  en: A self-built electric kart based on an extensively rebuilt pedal kart (also known as the “Cyberpunk Kettcar”), with its own Wi-Fi, internet connection, GPS, data logging, voice commands and integrated AI.
+technologies: []
+specs: []
+chapters:
+  - type: schematic
+    title: { de: Technische Darstellung, en: Technical view }
+    disclaimer:
+      de: Konzeptvisualisierung · kein Originalmodell
+      en: Concept visualization · not an original model
+    stages:
+      - tag: 01 — ASSEMBLED
+        title: { de: Ein Kart. Eine Idee., en: One kart. One idea. }
+        body:
+          de: Ein selbst gebautes Elektrokart. Scrolle, um die technische Darstellung zu erkunden.
+          en: A self-built electric kart. Scroll to explore the technical visualization.
+      - tag: 02 — X-RAY
+        title: { de: Unter der Oberfläche., en: Beneath the surface. }
+        body:
+          de: Die Karosserie gibt den Blick auf die schematischen Systeme frei.
+          en: The body reveals the schematic systems beneath it.
+      - tag: 03 — EXPLODED
+        title: { de: Engineering im Detail., en: Engineering in detail. }
+        body:
+          de: Baugruppen als getrennte Elemente. Originaldetails folgen, sobald sie belegt sind.
+          en: Assemblies shown as separate elements. Original details follow once documented.
+  - type: specs
+    title: { de: Technische Daten, en: Specifications }
