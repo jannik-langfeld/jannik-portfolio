@@ -13,11 +13,11 @@ specs:
 chapters:
   - type: demo
     demo: wordclock
-    example: true
-    title: { de: "Zieh sie auseinander.", en: "Pull it apart." }
+    example: false
+    title: { de: "Dreh an der Uhr.", en: "Turn back time." }
     intro:
-      de: Die Uhr zeigt gerade deine echte Uhrzeit. Dreh an der Zeit, wechsle die Farbe und schau zwischen die Schichten. Buchstabenfeld und Aufbau sind hier noch frei erfunden.
-      en: The clock is showing your actual time. Turn the time, change the colour and look between the layers. Letter grid and construction are still made up here.
+      de: Hier läuft die echte Firmware der Uhr in deinem Browser. Sie zeigt gerade deine Uhrzeit, kann aber auch Feuer, Laufschrift und Snake.
+      en: "This is the clock's real firmware, running in your browser. It speaks German and shows your current time, but it also does fire, tickers and snake."
   - type: steps
     example: true
     title: { de: "Vom Raster zur Uhr", en: "From grid to clock" }
