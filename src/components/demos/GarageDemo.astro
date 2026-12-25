@@ -1,0 +1,78 @@
+---
+/** Tent garage simulation. What the real one can do is not documented yet, so every function here is made up. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    alt: 'Illustration: eine Zeltgarage mit einem Fahrrad', tent: ['Zelt öffnen', 'Zelt schließen'], bike: ['Rausfahren', 'Einparken'], light: ['Licht an', 'Licht aus'], rain: ['Regen bestellen', 'Regen abbestellen'],
+    start: 'Das Fahrrad schläft. Weck es ruhig.', blocked: 'Erst das Zelt öffnen. Durch die Plane fahren kostet extra.', inside: 'Eingeparkt.', outside: 'Das Fahrrad ist draußen und genießt die Aussicht.',
+    wet: 'Es regnet und das Fahrrad wird nass. Schnell rein damit!', dry: 'Es regnet, aber drinnen bleibt alles trocken.', open: 'Zelt offen.', closed: 'Zelt zu.', draft: 'Es regnet ins offene Zelt. Vielleicht besser zumachen?',
+  },
+  en: {
+    alt: 'Illustration: a tent garage with a bicycle', tent: ['Open the tent', 'Close the tent'], bike: ['Ride out', 'Park'], light: ['Light on', 'Light off'], rain: ['Order rain', 'Cancel rain'],
+    start: 'The bike is asleep. Feel free to wake it.', blocked: 'Open the tent first. Riding through the canvas costs extra.', inside: 'Parked.', outside: 'The bike is outside, enjoying the view.',
+    wet: 'It is raining and the bike is getting wet. Quick, get it inside!', dry: 'It is raining, but everything inside stays dry.', open: 'Tent open.', closed: 'Tent closed.', draft: 'Rain is getting into the open tent. Maybe close it?',
+  },
+}[lang];
+const drops = Array.from({ length: 46 }, (_, i) => ({ x: (i * 173) % 1000 - 100, d: ((i * 37) % 60) / 60 }));
+---
+<div data-garage data-copy={JSON.stringify(copy)}>
+  <svg viewBox="0 0 800 420" role="img" aria-label={copy.alt}>
+    <defs>
+      <linearGradient id="garage-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#152238" /><stop offset="1" stop-color="#4a5f7d" /></linearGradient>
+      <radialGradient id="garage-lamp" cx=".5" cy="0" r="1"><stop stop-color="#ffe3a1" stop-opacity=".95" /><stop offset="1" stop-color="#ffb84d" stop-opacity=".12" /></radialGradient>
+      <clipPath id="garage-door"><path d="M100 350V210Q100 110 240 110T380 210V350Z" /></clipPath>
+    </defs>
+    <rect x="-600" width="2000" height="420" fill="url(#garage-sky)" />
+    <path d="M-600 300H0Q120 250 260 290T560 270T800 292H1400V420H-600Z" fill="#1d3429" /><path d="M-600 340H1400V420H-600Z" fill="#39424d" />
+    <path d="M100 350V210Q100 110 240 110T380 210V350Z" fill="#121a1c" />
+    <path class="glow" d="M100 350V210Q100 110 240 110T380 210V350Z" fill="url(#garage-lamp)" />
+    <path d="M240 112V126" stroke="#aeb8c2" stroke-width="3" /><circle class="bulb" cx="240" cy="134" r="8" />
+    <g class="ride"><g transform="translate(240 306)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="wheel" stroke="#dfe6ee" stroke-width="5"><circle cx="-56" r="36" /><path d="M-56-34V34M-90 0H-22M-80-24-32 24M-80 24-32-24" stroke-width="1.5" /></g>
+      <g class="wheel" stroke="#dfe6ee" stroke-width="5"><circle cx="56" r="36" /><path d="M56-34V34M22 0H90M32-24 80 24M32 24 80-24" stroke-width="1.5" /></g>
+      <path d="M-56 0-28-54H36L-6 0ZM-28-54-6 0M56 0 34-72" stroke="var(--accent)" stroke-width="7" /><path d="M-32-66H-28L-28-54M-44-68H-18M34-72H50M34-72 28-76" stroke="#dfe6ee" stroke-width="6" /><circle cx="-6" r="8" fill="#dfe6ee" stroke="none" />
+    </g></g>
+    <g clip-path="url(#garage-door)"><g class="flap"><path d="M100 350V210Q100 110 240 110T380 210V350Z" fill="#4f7f6b" /><path d="M240 110V350M170 128Q140 230 146 350M310 128Q340 230 334 350" stroke="#345a4a" stroke-width="3" fill="none" /></g></g>
+    <path d="M94 352V210Q94 102 240 102T386 210V352" fill="none" stroke="#6da78e" stroke-width="14" />
+    <g class="drops" stroke="#b9dcff" stroke-width="2.5" stroke-linecap="round">{drops.map(({ x, d }) => <path d={`M${x} -40l-7 26`} style={`--d:${-d}s`} />)}</g>
+  </svg>
+  <p class="status" role="status" data-status>{copy.start}</p>
+  <div class="controls">{(['tent', 'bike', 'light', 'rain'] as const).map((k) => <button type="button" class:list={['btn', { primary: k === 'tent' }]} data-act={k}>{copy[k][0]}</button>)}</div>
+</div>
+
+<script>
+  type Key = 'tent' | 'bike' | 'light' | 'rain';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-garage]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const on: Record<Key, boolean> = { tent: false, bike: false, light: false, rain: false }; // tent = open, bike = outside
+    const message = (key: Key) => {
+      if (on.rain) return on.bike ? copy.wet : on.tent ? copy.draft : copy.dry;
+      if (key === 'tent') return on.tent ? copy.open : copy.closed;
+      return on.bike ? copy.outside : copy.inside;
+    };
+    for (const b of root.querySelectorAll<HTMLElement>('[data-act]')) b.addEventListener('click', () => {
+      const key = b.dataset.act as Key;
+      if (key === 'bike' && !on.tent) { status.textContent = copy.blocked; return; }
+      on[key] = !on[key];
+      root.classList.toggle(key, on[key]);
+      b.textContent = copy[key][on[key] ? 1 : 0];
+      status.textContent = message(key);
+    });
+  }
+</script>
+
+<style>
+  svg { display: block; width: 100%; max-height: 62vh; background: #39424d; }
+  .glow { opacity: 0; transition: opacity 0.4s; } .light .glow { opacity: 1; }
+  .bulb { fill: #59636d; transition: fill 0.3s; } .light .bulb { fill: #ffe9b8; }
+  .flap { transform-origin: 240px 110px; transition: transform 0.9s ease-in-out; } .tent .flap { transform: scaleY(0.07); }
+  .ride { transition: transform 1.4s ease-in-out; } .bike .ride { transform: translateX(340px); }
+  .wheel { transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out; } .bike .wheel { transform: rotate(540deg); }
+  .drops { visibility: hidden; } .rain .drops { visibility: visible; }
+  .drops path { animation: fall 0.8s linear var(--d) infinite; animation-play-state: paused; } .rain .drops path { animation-play-state: running; }
+  @keyframes fall { to { transform: translate(-120px, 480px); } }
+  @media (prefers-reduced-motion: reduce) { .drops path:nth-child(3n) { transform: translateY(120px); } .drops path:nth-child(3n + 1) { transform: translateY(230px); } .drops path:nth-child(3n + 2) { transform: translateY(330px); } }
+</style>

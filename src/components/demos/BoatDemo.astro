@@ -1,0 +1,140 @@
+---
+/** Boat simulation: tap the lake or use the buttons, collect the buoys. Lake, handling and boat are made up. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    alt: 'See von oben mit einem Motorkanu und Bojen', hint: 'Tippe auf den See, das Kanu fährt dorthin. Oder nimm Tasten und Pfeiltasten. Sammle alle Bojen ein.',
+    left: 'Backbord', gas: 'Gas', right: 'Steuerbord', steer: 'Steuern', power: 'Motorleistung', reset: 'Neue Runde',
+    got: 'Boje {n} von {m} eingesammelt.', win: 'Alle Bojen an Bord in {s} Sekunden. Nasse Füße inklusive.', shore: 'Ufer! Das Paddel wäre jetzt praktisch.',
+  },
+  en: {
+    alt: 'Lake from above with a motor canoe and buoys', hint: 'Tap the lake and the canoe heads there. Or use the buttons and arrow keys. Collect all the buoys.',
+    left: 'Port', gas: 'Throttle', right: 'Starboard', steer: 'Steering', power: 'Motor power', reset: 'New round',
+    got: 'Buoy {n} of {m} collected.', win: 'All buoys on board in {s} seconds. Wet feet included.', shore: 'Shore! A paddle would be handy now.',
+  },
+}[lang];
+const buoys = [[250, 130], [430, 330], [620, 120], [690, 300], [400, 190]];
+const lake = 'M70 230C40 110 150 40 290 60S500 20 630 50 780 170 745 300 610 410 470 390 330 420 210 390 90 340 70 230Z';
+---
+<div data-boat data-copy={JSON.stringify(copy)}>
+  <svg viewBox="0 0 800 440" role="img" aria-label={copy.alt} data-water>
+    <defs>
+      <radialGradient id="boat-lake" cx=".5" cy=".5" r=".6"><stop stop-color="#0d5363" /><stop offset="1" stop-color="#2796a0" /></radialGradient>
+      <pattern id="boat-wood" width="8" height="4" patternUnits="userSpaceOnUse"><rect width="8" height="4" fill="#b9783f" /><path d="M0 0H8" stroke="#8f5628" /></pattern>
+    </defs>
+    <rect width="800" height="440" fill="#2f5d3a" />
+    <g fill="#244a2e"><circle cx="30" cy="60" r="44" /><circle cx="100" cy="24" r="36" /><circle cx="776" cy="60" r="50" /><circle cx="30" cy="400" r="50" /><circle cx="100" cy="428" r="34" /><circle cx="770" cy="410" r="52" /><circle cx="690" cy="436" r="32" /><circle cx="440" cy="4" r="26" /></g>
+    <path d={lake} fill="#d8c48e" stroke="#d8c48e" stroke-width="22" /><path d={lake} fill="url(#boat-lake)" data-lake />
+    <g stroke="#bff0ee" stroke-opacity=".28" stroke-width="2" fill="none"><path d="M180 200q14-8 28 0t28 0M520 90q14-8 28 0t28 0M540 250q14-8 28 0t28 0M300 330q14-8 28 0t28 0M650 210q12-7 24 0t24 0" /></g>
+    <polyline data-wake fill="none" stroke="#e8fffd" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <circle data-target r="12" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" visibility="hidden" />
+    {buoys.map(([x, y]) => <g data-buoy={`${x},${y}`} transform={`translate(${x} ${y})`}><circle r="15" fill="#fff" opacity=".25" /><circle r="10" fill="#ff5a36" stroke="#fff" stroke-width="4" /></g>)}
+    <g data-hull transform="translate(150 250)">
+      <path d="M46 0C28-15-22-17-44-6V6C-22 17 28 15 46 0Z" fill="url(#boat-wood)" stroke="#5e3515" stroke-width="2.5" /><path d="M32 0C18-9-18-10-36-3V3C-18 10 18 9 32 0Z" fill="#59351a" />
+      <path d="M12-8V8M-16-10V10" stroke="#d99a5b" stroke-width="5" /><rect x="-58" y="-6" width="18" height="12" rx="3" fill="#20262e" /><circle cx="-4" r="7" fill="#ff9d6b" />
+    </g>
+  </svg>
+  <p class="status" role="status" data-status>{copy.hint}</p>
+  <div class="controls">
+    <fieldset><legend>{copy.steer}</legend><button type="button" class="btn hold" data-key="ArrowLeft">{copy.left}</button><button type="button" class="btn hold primary" data-key="ArrowUp">{copy.gas}</button><button type="button" class="btn hold" data-key="ArrowRight">{copy.right}</button></fieldset>
+    <label><span class="label">{copy.power}</span><input type="range" min="30" max="100" value="65" data-power /></label>
+    <button type="button" class="btn" data-reset>{copy.reset}</button>
+  </div>
+</div>
+
+<script>
+  const KEYS = ['ArrowLeft', 'ArrowUp', 'ArrowRight'];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-boat]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
+    const water = $<SVGSVGElement>('water'), lake = $<SVGPathElement>('lake'), wake = $<SVGPolylineElement>('wake'), hull = $<SVGGElement>('hull'), mark = $<SVGCircleElement>('target'), status = $<HTMLElement>('status'), power = $<HTMLInputElement>('power');
+    const buoys = [...root.querySelectorAll<SVGGElement>('[data-buoy]')].map((el) => { const [x, y] = el.dataset.buoy!.split(',').map(Number); return { el, x, y, got: false }; });
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const held = new Set<string>();
+    let x = 150, y = 250, heading = 0, speed = 0, target: { x: number; y: number } | null = null, trail: [number, number][] = [], began = 0, last = 0, frame = 0;
+
+    const inLake = (px: number, py: number) => lake.isPointInFill(new DOMPoint(px, py));
+    const collect = () => {
+      for (const b of buoys) if (!b.got && Math.hypot(b.x - x, b.y - y) < 34) {
+        b.got = true; b.el.setAttribute('visibility', 'hidden');
+        const n = buoys.filter((o) => o.got).length;
+        status.textContent = n === buoys.length ? copy.win.replace('{s}', Math.max(1, Math.round((performance.now() - began) / 1000))) : copy.got.replace('{n}', n).replace('{m}', buoys.length);
+      }
+    };
+    const draw = () => {
+      hull.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((heading * 180) / Math.PI).toFixed(1)})`);
+      wake.setAttribute('points', trail.map((p) => p.join(',')).join(' '));
+      mark.setAttribute('visibility', target ? 'visible' : 'hidden');
+      if (target) { mark.setAttribute('cx', String(target.x)); mark.setAttribute('cy', String(target.y)); }
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      let turn = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0), gas = held.has('ArrowUp') ? 1 : 0;
+      if (held.size) target = null;
+      if (target) {
+        const dist = Math.hypot(target.x - x, target.y - y);
+        const off = Math.atan2(Math.sin(Math.atan2(target.y - y, target.x - x) - heading), Math.cos(Math.atan2(target.y - y, target.x - x) - heading));
+        turn = Math.max(-1, Math.min(1, off * 2.5));
+        gas = Math.abs(off) > 1.2 ? 0.3 : Math.min(1, dist / 70);
+        if (dist < 14) target = null;
+      }
+      speed += (gas * Number(power.value) * 2 - speed) * Math.min(1, dt * 1.7);
+      heading += turn * dt * (1.3 + speed / 120);
+      const nx = x + Math.cos(heading) * speed * dt, ny = y + Math.sin(heading) * speed * dt;
+      if (inLake(nx + Math.cos(heading) * 40, ny + Math.sin(heading) * 40) && inLake(nx, ny)) { x = nx; y = ny; }
+      else { if (speed > 25) status.textContent = copy.shore; speed = 0; target = null; }
+      const stern: [number, number] = [x - Math.cos(heading) * 56, y - Math.sin(heading) * 56];
+      const prev = trail.at(-1);
+      if (speed > 8 && (!prev || Math.hypot(prev[0] - stern[0], prev[1] - stern[1]) > 5)) trail.push(stern);
+      if (trail.length > 28 || (speed <= 8 && trail.length)) trail.shift();
+      collect(); draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!frame && !reduced.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; held.clear(); };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(water);
+
+    const begin = () => { began ||= performance.now(); };
+    // Reduced motion: the canoe moves in single steps, or straight to the tapped spot.
+    const jump = (nx: number, ny: number) => { if (inLake(nx, ny)) { x = nx; y = ny; } else status.textContent = copy.shore; collect(); draw(); };
+    const press = (key: string) => {
+      begin(); held.add(key);
+      if (!reduced.matches) return;
+      if (key === 'ArrowUp') jump(x + Math.cos(heading) * 40, y + Math.sin(heading) * 40);
+      else { heading += key === 'ArrowRight' ? 0.4 : -0.4; draw(); }
+    };
+    water.addEventListener('click', (e) => {
+      const r = water.getBoundingClientRect(), k = Math.min(r.width / 800, r.height / 440);
+      const px = (e.clientX - r.left - (r.width - 800 * k) / 2) / k, py = (e.clientY - r.top - (r.height - 440 * k) / 2) / k;
+      if (!inLake(px, py)) return;
+      begin();
+      if (reduced.matches) { heading = Math.atan2(py - y, px - x); jump(px, py); } else { target = { x: px, y: py }; }
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-key]')) {
+      const key = b.dataset.key!;
+      b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); press(key); });
+      for (const ev of ['pointerup', 'pointercancel', 'blur']) b.addEventListener(ev, () => held.delete(key));
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(key); } });
+      b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') held.delete(key); });
+    }
+    // Arrow keys work while a boat button has focus, so page scrolling stays untouched elsewhere.
+    root.addEventListener('keydown', (e) => { if (KEYS.includes(e.key) && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); if (!e.repeat) press(e.key); } });
+    root.addEventListener('keyup', (e) => { held.delete(e.key); });
+    $('reset').addEventListener('click', () => {
+      x = 150; y = 250; heading = 0; speed = 0; target = null; trail = []; began = 0; held.clear();
+      for (const b of buoys) { b.got = false; b.el.removeAttribute('visibility'); }
+      status.textContent = copy.hint; draw();
+    });
+    draw();
+  }
+</script>
+
+<style>
+  svg { display: block; width: 100%; max-height: 66vh; background: #2f5d3a; cursor: crosshair; touch-action: manipulation; }
+  .hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+  label { flex: 1 1 200px; } label .label { display: block; }
+  input { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+</style>

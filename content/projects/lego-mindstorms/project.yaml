@@ -1,8 +1,33 @@
-order: 4
+order: 9
 status: draft
 title: LEGO Mindstorms
-category: { de: Wo es angefangen hat, en: Where it started }
-tagline: { de: Die ersten Roboter., en: The first robots. }
+category: { de: "Wo es angefangen hat", en: "Where it started" }
+tagline: { de: "Die ersten Roboter.", en: "The first robots." }
 summary:
   de: Frühe Robotik- und Engineering-Projekte aus Kindheit und Jugend, der Beginn meiner Engineering-Geschichte.
   en: Early robotics and engineering projects from childhood and youth, the start of my engineering story.
+theme: { accent: "#ffd23f", data: "#7cc4ff", glow: "#5a2018" }
+chapters:
+  - type: demo
+    demo: robot
+    example: true
+    title: { de: "Programmier ihn selbst.", en: "Program it yourself." }
+    intro:
+      de: Baustein für Baustein ein Programm bauen, starten, zuschauen, wie es gegen die Wand fährt, umbauen. Genau so lernt man das.
+      en: Build a program block by block, run it, watch it hit the wall, rebuild. That is exactly how you learn it.
+  - type: steps
+    example: true
+    title: { de: "Was hängen geblieben ist", en: "What stuck with me" }
+    steps:
+      - title: { de: "Der erste Roboter", en: "The first robot" }
+        body: { de: "Hier kommt die Geschichte des ersten eigenen Roboters hin.", en: "The story of my first own robot goes here." }
+      - title: { de: "Das Lieblingsprojekt", en: "The favourite project" }
+        body: { de: "Hier zeige ich das Modell, auf das ich damals am stolzesten war.", en: "This is where I will show the model I was proudest of." }
+      - title: { de: "Der Weg zu größeren Maschinen", en: "The road to bigger machines" }
+        body: { de: "Hier schließt sich der Kreis zu Spencer. Der hat auch Räder und macht auch nicht immer, was er soll.", en: "This closes the loop to Spencer. It has wheels too and does not always do as told either." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Roboter von damals", en: "Robots from back then" }
+      - { de: "Beim Bauen", en: "Building" }
+      - { de: "Ein altes Video in Aktion", en: "An old video in action" }

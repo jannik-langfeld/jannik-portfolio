@@ -7,6 +7,7 @@
   --ink: #eef1f5;
   --muted: #a3afbf;
   --accent: #ff854a; /* signal orange: action, focus */
+  --glow: #263849; /* hero light, overridden per project */
   --data: #8ce4ef; /* cyan: annotations, data */
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;

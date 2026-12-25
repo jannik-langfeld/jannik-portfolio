@@ -1,0 +1,128 @@
+---
+/** LEGO Mindstorms mini game: build a program, watch the robot run it. Not a real Mindstorms program. */
+import type { Lang } from '../../i18n/ui';
+import { COLS, ROWS, levels } from '../../lib/robot';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    field: 'Spielfeld mit Roboter, Hindernissen und Ziel', level: 'Strecke', add: 'Baustein anfügen', program: 'Dein Programm',
+    F: 'Vor', L: 'Links drehen', R: 'Rechts drehen', run: 'Programm starten', clear: 'Alles löschen', remove: 'entfernen',
+    hint: 'Bring den Roboter auf die Flagge. Tippe auf einen Baustein im Programm, um ihn zu entfernen.',
+    empty: 'Ohne Programm passiert nichts. Das war damals schon so.', running: 'Programm läuft …', crash: 'Rums. Baustein {n} führt in ein Hindernis. Umbauen, nochmal.',
+    miss: 'Programm fertig, Ziel verfehlt. Da fehlt noch ein Baustein.', win: 'Ziel erreicht mit {n} Bausteinen!', limit: 'Der Speicher ist voll. Kürzer denken!',
+  },
+  en: {
+    field: 'Playing field with robot, obstacles and goal', level: 'Course', add: 'Add a block', program: 'Your program',
+    F: 'Forward', L: 'Turn left', R: 'Turn right', run: 'Run program', clear: 'Clear all', remove: 'remove',
+    hint: 'Get the robot to the flag. Tap a block in the program to remove it.',
+    empty: 'No program, no movement. It was the same back then.', running: 'Program running …', crash: 'Bonk. Block {n} drives into an obstacle. Rebuild and retry.',
+    miss: 'Program finished, goal missed. One more block, maybe?', win: 'Goal reached with {n} blocks!', limit: 'Memory is full. Think shorter!',
+  },
+}[lang];
+const icons = { F: '↑', L: '↺', R: '↻' };
+---
+<div data-robot data-copy={JSON.stringify(copy)}>
+  <div class="layout">
+    <div class="field" role="img" aria-label={copy.field} style={`--cols:${COLS};--rows:${ROWS}`}>
+      {Array.from({ length: COLS * ROWS }, () => <i data-cell></i>)}
+      <svg data-bot viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="#1b1e24"><rect x="10" y="22" width="16" height="56" rx="6" /><rect x="74" y="22" width="16" height="56" rx="6" /></g>
+        <rect x="24" y="18" width="52" height="64" rx="6" fill="#e9ecf0" /><rect x="33" y="42" width="34" height="22" rx="2" fill="#7fa58b" /><path d="M41 50v4M59 50v4M44 59h12" stroke="#1b2a20" stroke-width="3" />
+        <circle cx="50" cy="73" r="5" fill="#f2703d" /><rect x="30" y="6" width="40" height="16" rx="4" fill="#d8322a" /><circle cx="41" cy="13" r="5" fill="#fff" /><circle cx="59" cy="13" r="5" fill="#fff" />
+      </svg>
+    </div>
+    <div class="side">
+      <div class="label" id="robot-program">{copy.program}</div>
+      <ol data-program aria-labelledby="robot-program"></ol>
+    </div>
+  </div>
+  <p class="status" role="status" data-status>{copy.hint}</p>
+  <div class="controls">
+    <fieldset><legend>{copy.level}</legend>{levels.map((_, i) => <button type="button" class="btn" data-level={i} aria-pressed={i === 0 ? 'true' : 'false'}>{i + 1}</button>)}</fieldset>
+    <fieldset><legend>{copy.add}</legend>{(['F', 'L', 'R'] as const).map((c) => <button type="button" class={`btn block ${c}`} data-add={c}><span aria-hidden="true">{icons[c]}</span> {copy[c]}</button>)}</fieldset>
+    <fieldset><button type="button" class="btn primary" data-run>{copy.run}</button><button type="button" class="btn" data-clear>{copy.clear}</button></fieldset>
+  </div>
+</div>
+
+<script>
+  import { COLS, MAX_COMMANDS, levels, step, type Command, type Pose } from '../../lib/robot';
+  const icons = { F: '↑', L: '↺', R: '↻' };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-robot]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const bot = $<SVGSVGElement>('[data-bot]'), list = $<HTMLOListElement>('[data-program]'), status = $<HTMLElement>('[data-status]');
+    const cells = [...root.querySelectorAll<HTMLElement>('[data-cell]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.controls button')];
+    let level = levels[0], pose: Pose = level.start, program: Command[] = [], running = false;
+
+    const place = () => { bot.style.transform = `translate(${pose.x * 100}%, ${pose.y * 100}%) rotate(${pose.dir * 90}deg)`; };
+    const reset = () => { pose = level.start; bot.classList.remove('crash'); place(); };
+    const lock = (on: boolean) => { running = on; for (const b of [...buttons, ...list.querySelectorAll('button')]) b.disabled = on; };
+    const drawLevel = () => {
+      cells.forEach((c, i) => {
+        const x = i % COLS, y = Math.floor(i / COLS);
+        c.className = level.walls.some(([a, b]) => a === x && b === y) ? 'wall' : level.goal[0] === x && level.goal[1] === y ? 'goal' : '';
+      });
+      reset();
+    };
+    const drawProgram = () => {
+      list.replaceChildren(...program.map((c, i) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.className = `block ${c}`; b.textContent = icons[c];
+        b.setAttribute('aria-label', `${i + 1}: ${copy[c]}, ${copy.remove}`);
+        b.addEventListener('click', () => { program.splice(i, 1); reset(); drawProgram(); list.querySelectorAll('button')[Math.min(i, program.length - 1)]?.focus(); });
+        li.append(b);
+        return li;
+      }));
+    };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const run = async () => {
+      if (!program.length) { status.textContent = copy.empty; return; }
+      reset(); lock(true); status.textContent = copy.running;
+      let result = copy.miss;
+      await wait(250);
+      for (const [i, c] of program.entries()) {
+        list.children[i].classList.add('on');
+        const next = step(level, pose, c);
+        if (!next) { bot.classList.add('crash'); result = copy.crash.replace('{n}', i + 1); break; }
+        pose = next; place();
+        await wait(420);
+        list.children[i].classList.remove('on');
+        if (pose.x === level.goal[0] && pose.y === level.goal[1]) { result = copy.win.replace('{n}', i + 1); break; }
+      }
+      status.textContent = result;
+      lock(false);
+    };
+    for (const b of root.querySelectorAll<HTMLElement>('[data-add]')) b.addEventListener('click', () => {
+      if (program.length >= MAX_COMMANDS) { status.textContent = copy.limit; return; }
+      program.push(b.dataset.add as Command); reset(); drawProgram();
+    });
+    const levelButtons = [...root.querySelectorAll<HTMLElement>('[data-level]')];
+    levelButtons.forEach((b, i) => b.addEventListener('click', () => {
+      for (const o of levelButtons) o.setAttribute('aria-pressed', String(o === b));
+      level = levels[i]; program = []; status.textContent = copy.hint; drawProgram(); drawLevel();
+    }));
+    $('[data-run]').addEventListener('click', () => { if (!running) void run(); });
+    $('[data-clear]').addEventListener('click', () => { program = []; status.textContent = copy.hint; drawProgram(); reset(); });
+    drawLevel();
+  }
+</script>
+
+<style is:global>
+  [data-robot] .layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; padding: clamp(16px, 3vw, 32px); }
+  [data-robot] .field { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); aspect-ratio: var(--cols) / var(--rows); width: 100%; max-width: calc(62vh * 1.2); margin-inline: auto; background: #2f7d46; border-radius: 6px; overflow: hidden; }
+  [data-robot] .field i { background: radial-gradient(circle, #46a362 0 24%, #28703d 25% 28%, transparent 29%) 0 0 / 50% 50%; position: relative; }
+  [data-robot] .wall::before { content: ''; position: absolute; inset: 5%; border-radius: 4px; background: radial-gradient(circle, #ff6a5c 0 26%, #9c1d15 27% 31%, transparent 32%) 0 0 / 50% 50%, #d8322a; box-shadow: 0 5px 0 #8f1b14; }
+  [data-robot] .goal::before { content: ''; position: absolute; inset: 5%; border-radius: 4px; background: repeating-conic-gradient(#fff 0 25%, #14171c 0 50%) 0 0 / 34% 34%; }
+  [data-robot] .goal::after { content: ''; position: absolute; left: 46%; bottom: 25%; width: 40%; height: 62%; background: #ffd23f; clip-path: polygon(0 0, 100% 24%, 14% 48%, 14% 100%, 0 100%); }
+  [data-robot] [data-bot] { position: absolute; left: 0; top: 0; width: calc(100% / var(--cols)); height: calc(100% / var(--rows)); transition: transform 0.36s ease-in-out; filter: drop-shadow(0 4px 4px #0008); }
+  [data-robot] .crash { animation: robot-crash 0.35s; filter: drop-shadow(0 0 10px #ff3b30); }
+  @keyframes robot-crash { 25% { margin-left: -8px; } 50% { margin-left: 8px; } 75% { margin-left: -5px; } }
+  [data-robot] ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 104px; }
+  [data-robot] .block { border-left-width: 8px; }
+  [data-robot] .F { border-left-color: #58c878; } [data-robot] .L { border-left-color: #5aa9ff; } [data-robot] .R { border-left-color: #ffd23f; }
+  [data-robot] ol button { width: 52px; height: 48px; font-size: 22px; color: var(--ink); background: #0004; border: 1px solid #5d6b7d; border-left-width: 8px; border-radius: 6px; cursor: pointer; }
+  [data-robot] .on button { background: var(--accent); color: #0b0e13; }
+  @media (max-width: 800px) { [data-robot] .layout { grid-template-columns: 1fr; } }
+</style>

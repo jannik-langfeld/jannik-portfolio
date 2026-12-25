@@ -1,0 +1,42 @@
+order: 6
+status: draft
+title: Mini-Bahnanzeige
+category: { de: "Elektronik und Software", en: "Electronics and software" }
+tagline: { de: "Der Bahnsteig fürs Regal.", en: "A platform for your shelf." }
+summary:
+  de: "Eine kleine Abfahrtsanzeige für zu Hause, mit Touchscreen, eigenem Licht und 3D-gedrucktem Gehäuse."
+  en: "A small departure board for the home, with a touchscreen, its own light and a 3D-printed case."
+theme: { accent: "#ffb224", data: "#8fc7ff", glow: "#43310f" }
+specs:
+  - { label: { de: "Touch-Anzeige", en: "Touch display" }, value: "320 × 170", unit: px, source: design }
+  - { label: { de: "Designs", en: "Designs" }, value: "6", source: design }
+chapters:
+  - type: demo
+    demo: tramboard
+    example: false
+    title: { de: "Nächste Abfahrt.", en: "Next departure." }
+    intro:
+      de: "Das hier ist das Modell aus meinen Druckteilen, und darin läuft die Software des Geräts. Nur der Fahrplan ist erfunden."
+      en: "This is the model made of my printed parts, running the device’s own software. Only the timetable is made up."
+  - type: text
+    title: { de: "Rechtzeitig los.", en: "Out the door in time." }
+    body:
+      de: "Die Anzeige kennt mehrere Haltestellen, zwischen denen man einfach wischt. Verspätungen und Ausfälle werden rot, Hinweise laufen als Schrift durch. Passen Fußweg und nächste Bahn zusammen, blinkt „Jetzt los!“ und der Fuß leuchtet mit. Fällt das WLAN aus, bleibt der letzte Stand mit Uhrzeit stehen."
+      en: "The board knows several stops, and you simply swipe between them. Delays and cancellations turn red, notices scroll past as a ticker. When your walk and the next tram line up, it flashes “Jetzt los!” (go now) and the base lights up too. If the Wi-Fi drops, the last known state stays on screen with its time."
+  - type: specs
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: steps
+    example: true
+    title: { de: "Vom Bahnsteig ins Regal", en: "From platform to shelf" }
+    steps:
+      - title: { de: "Die Idee", en: "The idea" }
+        body: { de: "Hier steht, warum ich eine eigene Abfahrtsanzeige haben wollte.", en: "This is where I will explain why I wanted my own departure board." }
+      - title: { de: "Der Bau", en: "The build" }
+        body: { de: "Hier zeige ich, wie Anzeige und Gehäuse entstanden sind.", en: "This is where I will show how the display and the case came together." }
+      - title: { de: "Im Alltag", en: "In daily use" }
+        body: { de: "Hier verrate ich, ob ich seitdem pünktlicher bin.", en: "This is where I will reveal whether it made me more punctual." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die Anzeige in Betrieb", en: "The board in operation" }
+      - { de: "Blick ins Gehäuse", en: "A look inside the case" }

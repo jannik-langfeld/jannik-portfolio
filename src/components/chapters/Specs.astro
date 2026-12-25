@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { t, type Lang } from '../../i18n/ui';
+import ExampleTag from '../ui/ExampleTag.astro';
 
 interface Props { lang: Lang; title: { de: string; en: string }; specs: CollectionEntry<'projects'>['data']['specs'] }
 const { lang, title, specs } = Astro.props;
@@ -15,8 +16,8 @@ const { lang, title, specs } = Astro.props;
         <div class="row">
           <dt>{s.label[lang]}</dt>
           <dd>
-            <span class="value">{s.value}{s.unit && ` ${s.unit}`}</span>
-            <span class={`source mono ${s.source}`}>{t(lang, `source.${s.source}`)}</span>
+            <span class="value">{typeof s.value === 'string' ? s.value : s.value[lang]}{s.unit && ` ${s.unit}`}</span>
+            {s.source === 'example' ? <ExampleTag lang={lang} /> : <span class={`source mono ${s.source}`}>{t(lang, `source.${s.source}`)}</span>}
           </dd>
         </div>
       ))}

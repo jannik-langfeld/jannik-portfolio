@@ -1,0 +1,169 @@
+---
+/**
+ * Spencer touchscreen simulation. Placeholder until the real UI can be reused (#12).
+ * Shows power in percent on purpose: no speed or battery figures that could be mistaken for real ones.
+ */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    tabs: 'Ansicht', drive: 'Fahren', map: 'GPS', voice: 'Sprache', light: 'Licht',
+    power: 'Leistung', gas: 'Gas geben (gedrückt halten)', log: 'Datenlog', lap: 'Runde', track: 'Fantasiestrecke, kein echter Ort',
+    ask: 'Tippe einen Beispielbefehl an:', you: 'Du', underglow: 'Unterbodenlicht', colors: ['Violett', 'Blau', 'Rot', 'Türkis'],
+    talk: [
+      ['Spencer, mach das Licht blau.', 'Blau läuft. Sieht direkt schneller aus.', 'blue'],
+      ['Spencer, wo sind wir?', 'Auf einer Strecke, die es nur in dieser Demo gibt. Ich zeige sie dir.', 'map'],
+      ['Spencer, gib mal Gas!', 'Aber gern. Festhalten.', 'boost'],
+    ],
+  },
+  en: {
+    tabs: 'View', drive: 'Drive', map: 'GPS', voice: 'Voice', light: 'Light',
+    power: 'Power', gas: 'Accelerate (press and hold)', log: 'Data log', lap: 'Lap', track: 'Imaginary track, not a real place',
+    ask: 'Tap an example command:', you: 'You', underglow: 'Underglow', colors: ['Violet', 'Blue', 'Red', 'Turquoise'],
+    talk: [
+      ['Spencer, make the lights blue.', 'Blue it is. Looks faster already.', 'blue'],
+      ['Spencer, where are we?', 'On a track that only exists in this demo. Let me show you.', 'map'],
+      ['Spencer, step on it!', 'With pleasure. Hold on.', 'boost'],
+    ],
+  },
+}[lang];
+const tabs = ['drive', 'map', 'voice', 'light'] as const;
+const colors = ['#a94dff', '#3d8bff', '#ff3b4e', '#2ee6c8'];
+const track = 'M90 190C60 120 120 50 200 60S310 120 370 90S520 30 550 100S500 220 420 210S330 170 270 205S120 260 90 190Z';
+---
+<div class="dash" data-dash data-copy={JSON.stringify(copy)} style={`--glow-c:${colors[0]}`}>
+  <div class="stage">
+    <div class="screen">
+      <div class="panel" data-panel="drive">
+        <svg class="gauge" viewBox="0 0 300 240" role="img" aria-label={copy.power}>
+          <path d="M60 210A120 120 0 1 1 240 210" pathLength="100" class="bg" /><path d="M60 210A120 120 0 1 1 240 210" pathLength="100" class="fg" data-arc />
+          <text x="150" y="150" text-anchor="middle" class="num" data-power>0</text><text x="150" y="184" text-anchor="middle" class="unit">% {copy.power}</text>
+        </svg>
+        <div class="log"><span>{copy.log}</span><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><polyline data-log points="" /></svg></div>
+      </div>
+      <div class="panel" data-panel="map" hidden>
+        <svg viewBox="0 0 640 280" role="img" aria-label={copy.track}><path d={track} class="road" /><path d={track} class="line" data-track /><circle r="16" class="halo" data-halo /><circle r="8" class="dot" data-dot /></svg>
+        <div class="maprow"><span>{copy.track}</span><span>{copy.lap} <b data-lap>1</b></span></div>
+      </div>
+      <div class="panel voice" data-panel="voice" hidden>
+        <div class="wave" aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+        <div class="chat" role="log" data-chat></div>
+        <div class="asks"><span class="label">{copy.ask}</span>{copy.talk.map(([q], i) => <button type="button" class="btn" data-say={i}>{q}</button>)}</div>
+      </div>
+      <div class="panel" data-panel="light" hidden>
+        <svg viewBox="0 0 640 200" aria-hidden="true"><ellipse cx="320" cy="150" rx="250" ry="34" class="under" /><g fill="#141925" stroke="#7d8aa0" stroke-width="3" stroke-linejoin="round"><path d="M128 140H512L536 122 500 112H400L380 126H270L262 112H150L120 120Z" /><path d="M268 124 238 62 254 56 292 112H346V124Z" /><path d="M420 112 380 76M368 88 390 62" fill="none" stroke-width="6" /></g><g fill="#0a0d13" stroke="#7d8aa0" stroke-width="3"><circle cx="190" cy="138" r="30" /><circle cx="456" cy="138" r="30" /></g></svg>
+        <fieldset class="swatches"><legend>{copy.underglow}</legend>{colors.map((c, i) => <button type="button" class="btn swatch" data-color={c} aria-label={copy.colors[i]} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${c}`}></button>)}</fieldset>
+      </div>
+      <div class="tabs" role="group" aria-label={copy.tabs}>{tabs.map((k, i) => <button type="button" data-tab={k} aria-pressed={i === 0 ? 'true' : 'false'}>{copy[k]}</button>)}</div>
+    </div>
+  </div>
+  <div class="controls"><button type="button" class="btn primary gas" data-gas>{copy.gas}</button></div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dash]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
+    const arc = $<SVGPathElement>('arc'), num = $<SVGTextElement>('power'), log = $<SVGPolylineElement>('log'), track = $<SVGPathElement>('track'), dot = $<SVGCircleElement>('dot'), halo = $<SVGCircleElement>('halo'), lapEl = $<HTMLElement>('lap'), chat = $<HTMLElement>('chat'), gas = $<HTMLButtonElement>('gas');
+    const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')], panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')], swatches = [...root.querySelectorAll<HTMLElement>('[data-color]')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let power = 0, held = false, boostUntil = 0, distance = 0, length = 0, last = 0, frame = 0, sample = 0;
+    const history: number[] = Array(60).fill(0);
+
+    const draw = () => {
+      num.textContent = String(Math.round(power));
+      arc.style.strokeDasharray = `${power} 200`;
+      log.setAttribute('points', history.map((v, i) => `${(i / 59) * 300},${96 - v * 0.9}`).join(' '));
+      // The path has no length while its tab is hidden, so read it on first use.
+      length ||= track.getTotalLength();
+      if (!length) return;
+      const p = track.getPointAtLength(distance % length);
+      for (const c of [dot, halo]) { c.setAttribute('cx', String(p.x)); c.setAttribute('cy', String(p.y)); }
+      lapEl.textContent = String(Math.floor(distance / length) + 1);
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const goal = held || now < boostUntil ? 100 : 0;
+      power += (goal - power) * Math.min(1, dt * (goal ? 1.6 : 0.9));
+      if (!goal && power < 0.3) power = 0;
+      distance += power * dt * 3.2;
+      if ((sample += dt) > 0.1) { sample = 0; history.push(power); history.shift(); }
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!frame && !reduced.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(root);
+
+    const show = (id: string) => {
+      for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.tab === id));
+      for (const p of panels) p.hidden = p.dataset.panel !== id;
+      draw();
+    };
+    for (const t of tabs) t.addEventListener('click', () => show(t.dataset.tab!));
+    const setColor = (c: string) => { root.style.setProperty('--glow-c', c); for (const s of swatches) s.setAttribute('aria-pressed', String(s.dataset.color === c)); };
+    for (const s of swatches) s.addEventListener('click', () => setColor(s.dataset.color!));
+
+    const press = (on: boolean) => {
+      held = on;
+      if (!reduced.matches) return;
+      // Reduced motion: jump between idle and full power, one step along the track per press.
+      power = on ? 100 : 0;
+      if (on) distance += 90;
+      history.push(power); history.shift(); draw();
+    };
+    gas.addEventListener('pointerdown', (e) => { gas.setPointerCapture(e.pointerId); press(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'blur']) gas.addEventListener(ev, () => { if (held) press(false); });
+    gas.addEventListener('contextmenu', (e) => e.preventDefault());
+    gas.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
+    gas.addEventListener('keyup', () => { if (held) press(false); });
+
+    const line = (who: string, textValue: string, cls: string) => {
+      const p = document.createElement('p'), b = document.createElement('b');
+      p.className = cls; b.textContent = `${who}: `; p.append(b, textValue); chat.append(p);
+    };
+    for (const b of root.querySelectorAll<HTMLElement>('[data-say]')) b.addEventListener('click', () => {
+      const [q, a, action] = copy.talk[Number(b.dataset.say)];
+      chat.replaceChildren(); line(copy.you, q, 'you'); line('Spencer', a, 'bot');
+      if (action === 'blue') setColor(swatches[1].dataset.color!);
+      if (action === 'map') setTimeout(() => show('map'), 1800);
+      if (action === 'boost') { boostUntil = performance.now() + 4500; if (reduced.matches) { press(true); press(false); } else setTimeout(() => show('drive'), 1200); }
+    });
+    draw();
+  }
+</script>
+
+<style is:global>
+  .dash .stage { padding: clamp(16px, 4vw, 56px); background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--glow-c) 50%, transparent), transparent 68%), #07080d; }
+  .dash .screen { max-width: 860px; margin: auto; border: 10px solid #1b1f29; border-radius: 18px; background: #04060b; box-shadow: 0 18px 70px -10px var(--glow-c); overflow: hidden; }
+  .dash .panel { height: 350px; padding: 24px; }
+  .dash .panel:not([hidden]) { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .dash [data-panel='drive']:not([hidden]) { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 28px; }
+  .dash .panel > svg { width: 100%; max-height: 290px; min-height: 0; }
+  .dash .gauge path { fill: none; stroke-width: 16; stroke-linecap: round; }
+  .dash .gauge .bg { stroke: #1c2230; } .dash .gauge .fg { stroke: var(--glow-c); stroke-dasharray: 0 200; }
+  .dash .num { fill: var(--ink); font: 700 76px var(--font-sans); letter-spacing: -0.05em; } .dash .unit { fill: var(--muted); font: 16px var(--font-sans); }
+  .dash .log span, .dash .maprow { font-size: 14px; color: var(--muted); } .dash .maprow { display: flex; justify-content: space-between; gap: 16px; }
+  .dash .log svg { display: block; width: 100%; height: 120px; margin-top: 8px; border-bottom: 1px solid #2a3242; }
+  .dash polyline { fill: none; stroke: #ff4d5e; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .dash .road { fill: none; stroke: #1c2230; stroke-width: 26; } .dash .line { fill: none; stroke: #5f6d86; stroke-width: 2; stroke-dasharray: 8 8; }
+  .dash .dot { fill: #fff; } .dash .halo { fill: var(--glow-c); opacity: 0.6; }
+  .dash .chat { min-height: 92px; } .dash .chat p { margin: 0 0 6px; } .dash .chat .bot b { color: var(--glow-c); }
+  .dash .wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 50px; }
+  .dash .wave i { width: 5px; height: calc(8px + 34px * (0.5 + 0.5 * sin(var(--i) * 1.1))); border-radius: 3px; background: var(--glow-c); animation: dash-wave 1.1s ease-in-out calc(var(--i) * -0.13s) infinite alternate; }
+  @keyframes dash-wave { to { transform: scaleY(0.3); } }
+  .dash .asks { display: flex; flex-wrap: wrap; gap: 8px; } .dash .asks .label { flex-basis: 100%; margin: 0; }
+  .dash .under { fill: var(--glow-c); filter: blur(18px); }
+  .dash .btn.swatch { width: 56px; background: var(--c); } .dash .swatch[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .dash .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #1c2230; }
+  .dash .tabs button { min-height: 56px; padding: 0 4px; font: 500 15px var(--font-sans); color: var(--muted); background: none; border: 0; border-top: 3px solid transparent; cursor: pointer; }
+  .dash .tabs button[aria-pressed='true'] { color: var(--ink); border-top-color: var(--glow-c); background: #0d111a; }
+  .dash .gas { flex: 1; min-height: 60px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .dash .gas:active { filter: brightness(1.2); }
+  @media (max-width: 700px) {
+    .dash .panel { height: 420px; padding: 16px; }
+    .dash [data-panel='drive']:not([hidden]) { grid-template-columns: 1fr; gap: 8px; }
+    .dash .gauge { max-height: 210px !important; } .dash .log svg { height: 80px; }
+  }
+</style>

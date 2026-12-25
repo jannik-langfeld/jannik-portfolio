@@ -1,0 +1,40 @@
+order: 3
+status: draft
+title: Wordclock
+category: { de: "Licht und Elektronik", en: "Light and electronics" }
+tagline: { de: "Diese Uhr redet Klartext.", en: "This clock spells it out." }
+summary:
+  de: Eine selbst gebaute Uhr, die die Zeit in Worten anzeigt, vom LED-Raster bis zur fertigen Front.
+  en: A self-built clock that shows the time in words, from the LED grid to the finished front.
+theme: { accent: "#ffb46e", data: "#ff8cc2", glow: "#4a3020" }
+specs:
+  - { label: { de: "LEDs (WS2812B)", en: "LEDs (WS2812B)" }, value: "224", source: design }
+  - { label: { de: "Buchstaben", en: "Letters" }, value: "11 × 10", source: design }
+  - { label: { de: "Steuerung", en: "Controller" }, value: "ESP32", source: design }
+  - { label: { de: "Außenmaß", en: "Outer dimension" }, value: { de: "286,5", en: "286.5" }, unit: mm, source: design }
+  - { label: { de: "Tiefe", en: "Depth" }, value: "53", unit: mm, source: design }
+chapters:
+  - type: demo
+    demo: wordclock
+    example: false
+    title: { de: "Dreh an der Uhr.", en: "Turn back time." }
+    intro:
+      de: Hier läuft die echte Firmware der Uhr in deinem Browser. Sie zeigt gerade deine Uhrzeit, kann aber auch Feuer, Laufschrift und Snake.
+      en: "This is the clock's real firmware, running in your browser. It speaks German and shows your current time, but it also does fire, tickers and snake."
+  - type: steps
+    title: { de: "Vom Raster zur Uhr", en: "From grid to clock" }
+    steps:
+      - title: { de: "Löten in Schlangenlinien", en: "Soldering in zigzags" }
+        body: { de: "Die LED-Streifen laufen in Schlangenlinie über die Fläche, zwei LEDs pro Buchstabe. Vier weitere zählen die einzelnen Minuten. Strom gibt es an drei Stellen.", en: "The LED strips snake across the panel, two LEDs per letter. Four more count the single minutes. Power comes in at three points." }
+      - title: { de: "Licht in Schach halten", en: "Keeping light in check" }
+        body: { de: "Ein Lichtgitter aus dem 3D-Drucker sorgt dafür, dass jeder Buchstabe nur sein eigenes Licht abbekommt.", en: "A 3D-printed light grid makes sure each letter only gets its own light." }
+      - title: { de: "Ein Rahmen aus Buche", en: "A beech frame" }
+        body: { de: "Außen herum kommt Buchenholz, die Ecken sind auf Gehrung gesägt.", en: "Beech wood goes around the outside, with mitred corners." }
+  - type: specs
+    title: { de: "Technische Daten", en: "Specifications" }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die fertige Uhr", en: "The finished clock" }
+      - { de: "Das LED-Raster", en: "The LED grid" }
+      - { de: "Der Zusammenbau", en: "Putting it together" }

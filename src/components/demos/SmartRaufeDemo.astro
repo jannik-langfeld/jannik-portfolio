@@ -1,0 +1,8 @@
+---
+/** Slot for the Smart Raufe demo built from the original UI. Shows the illustrative simulation until that is approved. */
+import type { Lang } from '../../i18n/ui';
+import FeederDemo from './FeederDemo.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<FeederDemo lang={lang} />

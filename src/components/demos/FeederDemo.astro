@@ -1,0 +1,156 @@
+---
+/** Horse feeder simulation: paint a feeding plan, run a day. Mechanism, times and horse are illustrative. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  de: {
+    alt: 'Illustration: eine Heuraufe mit beweglicher Klappe, daneben ein Pferd', mode: 'Betriebsart', auto: 'Automatik', manual: 'Handbetrieb',
+    time: 'Uhrzeit', play: 'Tag abspielen', pause: 'Pause', open: 'Klappe öffnen', close: 'Klappe schließen',
+    plan: 'Fressplan: Stunden antippen, in denen die Raufe offen ist', hour: '{h} Uhr',
+    isOpen: '{t} Uhr: Raufe offen, das Pferd ist begeistert.', isClosed: '{t} Uhr: Raufe zu, das Pferd hat Fragen.', total: 'Offen pro Tag: {n} Stunden',
+  },
+  en: {
+    alt: 'Illustration: a hay rack with a moving shutter and a horse next to it', mode: 'Mode', auto: 'Automatic', manual: 'Manual',
+    time: 'Time of day', play: 'Play the day', pause: 'Pause', open: 'Open shutter', close: 'Close shutter',
+    plan: 'Feeding plan: tap the hours in which the rack is open', hour: '{h}:00',
+    isOpen: '{t}: rack open, the horse is delighted.', isClosed: '{t}: rack closed, the horse has questions.', total: 'Open per day: {n} hours',
+  },
+}[lang];
+const plan = [6, 7, 12, 17, 18];
+---
+<div data-feeder data-copy={JSON.stringify(copy)}>
+  <svg viewBox="0 0 800 440" role="img" aria-label={copy.alt}>
+    <defs>
+      <linearGradient id="feed-sky" x1="0" y1="0" x2="0" y2="1"><stop data-sky-top stop-color="#4d8fc9" /><stop offset="1" data-sky-low stop-color="#d9e9ef" /></linearGradient>
+      <pattern id="feed-hay" width="26" height="18" patternUnits="userSpaceOnUse"><rect width="26" height="18" fill="#c99a3b" /><path d="M0 14 18 2M6 18 26 6M0 4 12 10M14 16 24 14" stroke="#f0cd73" stroke-width="2" /><path d="M2 9 22 12M10 0 16 8" stroke="#8d6820" stroke-width="1.6" /></pattern>
+      <clipPath id="feed-window"><rect x="190" y="180" width="220" height="150" /></clipPath>
+    </defs>
+    <rect x="-600" width="2000" height="440" fill="url(#feed-sky)" />
+    <g data-stars fill="#fff"><circle cx="90" cy="60" r="1.6" /><circle cx="180" cy="34" r="1.2" /><circle cx="310" cy="78" r="1.6" /><circle cx="455" cy="40" r="1.3" /><circle cx="560" cy="92" r="1.6" /><circle cx="690" cy="48" r="1.4" /><circle cx="745" cy="120" r="1.2" /><circle cx="60" cy="140" r="1.2" /></g>
+    <circle data-sun r="26" fill="#ffe08a" /><circle data-moon r="19" fill="#e8edf5" />
+    <path d="M-600 330H0Q160 282 330 318T640 300T800 316H1400V440H-600Z" fill="#4c7048" /><path d="M-600 368H1400V440H-600Z" fill="#6d5a3c" />
+    <g stroke="#5a4128" stroke-width="9"><path d="M-600 312H150M-600 344H150M40 292V376M116 292V376" /></g>
+    <path d="M140 150 300 84 460 150V164H140Z" fill="#7c3f2c" stroke="#4f2619" stroke-width="3" /><path d="M160 164V384M440 164V384" stroke="#7a5836" stroke-width="16" />
+    <rect x="182" y="172" width="236" height="166" rx="4" fill="#33251a" />
+    <g clip-path="url(#feed-window)"><path d="M190 214Q220 188 250 204T310 196T370 206T410 200V330H190Z" fill="url(#feed-hay)" />
+      <g data-shutter><rect x="190" y="180" width="220" height="150" fill="#8a98a8" /><path d="M190 202H410M190 224H410M190 246H410M190 268H410M190 290H410M190 312H410" stroke="#647282" stroke-width="3" /><rect x="272" y="314" width="56" height="8" rx="3" fill="#3b4653" /></g></g>
+    <g stroke="#a27a4c" stroke-width="7"><path d="M190 180V330M234 180V330M278 180V330M322 180V330M366 180V330M410 180V330" /></g>
+    <rect x="182" y="330" width="236" height="14" rx="3" fill="#7a5836" />
+    <rect x="428" y="186" width="34" height="48" rx="4" fill="#20262e" stroke="#4b5663" /><circle data-lamp cx="445" cy="202" r="6" />
+    <g data-horse>
+      <path d="M1500 420L800 236C742 214 690 206 640 168L606 140C592 170 590 200 600 226C640 290 690 372 800 420L1000 470H1500Z" fill="#7a4a2b" />
+      <path d="M1500 404L800 224C738 204 690 190 642 154L610 122C600 128 598 136 602 146C650 192 720 226 800 244L1500 428Z" fill="#2b1a10" />
+      <g data-head>
+        <path d="M600 120 612 84 632 122Z" fill="#6a3f24" /><path d="M606 116C586 118 572 128 556 150L506 216C494 232 496 250 510 258C524 266 538 262 550 252L616 212C640 194 646 160 632 138C626 124 618 116 606 116Z" fill="#80502f" />
+        <path d="M506 216C494 232 496 250 510 258C524 266 538 262 550 252L560 244C546 236 528 224 520 200Z" fill="#4b2d1b" /><path d="M582 130 536 188 548 194 594 140Z" fill="#f1e6d8" />
+        <circle cx="590" cy="160" r="6.5" fill="#17100a" /><circle cx="588" cy="158" r="2" fill="#fff" /><ellipse cx="511" cy="234" rx="4" ry="6" fill="#1c100a" transform="rotate(30 511 234)" /><path d="M512 254Q526 250 538 240" stroke="#22130b" stroke-width="2.5" fill="none" />
+        <path d="M604 112C592 118 588 132 592 144C602 138 612 128 616 116Z" fill="#2b1a10" />
+      </g>
+    </g>
+    <rect data-night x="-600" width="2000" height="440" fill="#071026" />
+  </svg>
+  <p class="status"><span data-status>{copy.isClosed.replace('{t}', '05:00')}</span> <span class="muted" data-total>{copy.total.replace('{n}', String(plan.length))}</span></p>
+  <div class="controls">
+    <fieldset><legend>{copy.mode}</legend><button type="button" class="btn" data-mode="auto" aria-pressed="true">{copy.auto}</button><button type="button" class="btn" data-mode="manual" aria-pressed="false">{copy.manual}</button></fieldset>
+    <label class="time"><span class="label">{copy.time}</span><input type="range" min="0" max="1439" step="1" value="300" data-time /></label>
+    <fieldset><button type="button" class="btn primary" data-play>{copy.play}</button><button type="button" class="btn" data-hatch disabled>{copy.open}</button></fieldset>
+    <fieldset class="plan" data-plan><legend>{copy.plan}</legend>{Array.from({ length: 24 }, (_, h) => <button type="button" data-hour={h} aria-label={copy.hour.replace('{h}', String(h))} aria-pressed={plan.includes(h) ? 'true' : 'false'}>{h}</button>)}</fieldset>
+  </div>
+</div>
+
+<script>
+  type Rgb = [number, number, number];
+  // [hour, sky top, sky horizon, darkness]
+  const sky: [number, Rgb, Rgb, number][] = [
+    [0, [8, 14, 36], [24, 36, 66], 0.45], [5, [22, 32, 66], [72, 66, 96], 0.35], [6.5, [92, 122, 172], [246, 178, 128], 0.08], [9, [77, 143, 201], [217, 233, 239], 0],
+    [16.5, [77, 143, 201], [226, 232, 226], 0], [19, [86, 82, 140], [248, 148, 96], 0.1], [21, [18, 26, 58], [66, 56, 92], 0.36], [24, [8, 14, 36], [24, 36, 66], 0.45],
+  ];
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  const DAY_SECONDS = 20;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-feeder]')) {
+    const copy = JSON.parse(root.dataset.copy!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
+    const svg = root.querySelector('svg')!;
+    const [shutter, horse, head, lamp, night, stars, sun, moon, top, low] = ['shutter', 'horse', 'head', 'lamp', 'night', 'stars', 'sun', 'moon', 'sky-top', 'sky-low'].map((n) => $<SVGElement>(n));
+    const status = $<HTMLElement>('status'), total = $<HTMLElement>('total'), time = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), hatch = $<HTMLButtonElement>('hatch'), planEl = $<HTMLFieldSetElement>('plan');
+    const hours = [...root.querySelectorAll<HTMLElement>('[data-hour]')], modes = [...root.querySelectorAll<HTMLElement>('[data-mode]')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let minutes = 300, manual = false, manualOpen = false, playing = false, openness = 0, last = 0, frame = 0;
+
+    const isOpen = () => (manual ? manualOpen : hours[Math.floor(minutes / 60)].getAttribute('aria-pressed') === 'true');
+    const draw = () => {
+      const h = minutes / 60;
+      const i = sky.findIndex(([s], n) => h >= s && h < sky[n + 1][0]);
+      const [a, b] = [sky[i], sky[i + 1]], k = (h - a[0]) / (b[0] - a[0]);
+      const rgb = (p: Rgb, q: Rgb) => `rgb(${p.map((v, n) => Math.round(mix(v, q[n], k))).join(' ')})`;
+      top.setAttribute('stop-color', rgb(a[1], b[1])); low.setAttribute('stop-color', rgb(a[2], b[2]));
+      const dark = mix(a[3], b[3], k);
+      night.setAttribute('opacity', String(dark)); stars.setAttribute('opacity', String(Math.max(0, (dark - 0.15) * 3)));
+      const orbit = (el: SVGElement, from: number) => {
+        const u = ((h - from + 24) % 24) / 12;
+        el.setAttribute('cx', String(60 + u * 680)); el.setAttribute('cy', String(330 - Math.sin(Math.min(u, 1) * Math.PI) * 285));
+        el.setAttribute('visibility', u <= 1 ? 'visible' : 'hidden');
+      };
+      orbit(sun, 6.5); orbit(moon, 18.5);
+      const open = isOpen();
+      shutter.setAttribute('transform', `translate(0 ${-openness * 150})`);
+      const chew = openness > 0.95 && !reduced.matches ? Math.sin(performance.now() / 130) * 2 : 0;
+      horse.setAttribute('transform', `translate(${mix(34, -62, openness)} ${mix(0, 34, openness)})`);
+      head.setAttribute('transform', `rotate(${mix(6, -4, openness) + chew} 618 150)`);
+      lamp.setAttribute('fill', open ? '#7bf08f' : '#ff6b4a');
+      const t = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(minutes % 60)).padStart(2, '0')}`;
+      status.textContent = (open ? copy.isOpen : copy.isClosed).replace('{t}', t);
+      time.value = String(Math.floor(minutes)); time.setAttribute('aria-valuetext', t);
+      hours.forEach((b, n) => b.toggleAttribute('data-now', n === Math.floor(h)));
+      hatch.textContent = open ? copy.close : copy.open;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (playing) minutes = (minutes + (dt * 1440) / DAY_SECONDS) % 1440;
+      openness += ((isOpen() ? 1 : 0) - openness) * Math.min(1, dt * 7);
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!frame && !reduced.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    const settle = () => { if (reduced.matches) { openness = isOpen() ? 1 : 0; draw(); } };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(svg);
+
+    const setPlaying = (on: boolean) => { playing = on; play.textContent = on ? copy.pause : copy.play; };
+    play.addEventListener('click', () => {
+      // Reduced motion: jump hour by hour instead of animating the day.
+      if (reduced.matches) { minutes = (Math.floor(minutes / 60) * 60 + 60) % 1440; settle(); } else setPlaying(!playing);
+    });
+    time.addEventListener('input', () => { setPlaying(false); minutes = Number(time.value); settle(); });
+    for (const b of hours) b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      total.textContent = copy.total.replace('{n}', hours.filter((o) => o.getAttribute('aria-pressed') === 'true').length);
+      settle();
+    });
+    for (const b of modes) b.addEventListener('click', () => {
+      manualOpen = isOpen();
+      manual = b.dataset.mode === 'manual';
+      for (const o of modes) o.setAttribute('aria-pressed', String(o === b));
+      hatch.disabled = !manual; planEl.disabled = manual; total.hidden = manual;
+      settle();
+    });
+    hatch.addEventListener('click', () => { manualOpen = !manualOpen; settle(); });
+    openness = isOpen() ? 1 : 0;
+    draw();
+  }
+</script>
+
+<style>
+  svg { display: block; width: 100%; max-height: 64vh; background: #071026; }
+  .time { flex: 1 1 220px; }
+  .time .label { display: block; }
+  input { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+  .plan { flex-basis: 100%; display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; }
+  .plan button { height: 44px; padding: 0; font: 13px var(--font-mono); color: var(--ink); background: #0004; border: 1px solid #5d6b7d; border-radius: 4px; cursor: pointer; }
+  .plan button[aria-pressed='true'] { background: var(--accent); color: #0b0e13; border-color: var(--accent); }
+  .plan button[data-now] { outline: 2px solid var(--data); outline-offset: 1px; }
+  .plan:disabled { opacity: 0.4; }
+  @media (max-width: 800px) { .plan { grid-template-columns: repeat(8, 1fr); } }
+</style>
