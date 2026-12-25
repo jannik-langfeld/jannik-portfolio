@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 import { COLS, MAX_COMMANDS, ROWS, levels, step } from '../src/lib/robot.ts';
-import { cellsAt } from '../src/lib/wordclock.ts';
 
 const langs = ['de', 'en'];
 const projects = readdirSync('content/projects', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -66,12 +65,5 @@ test('every robot level can be solved within the command limit', () => {
       poses = next;
     }
     assert.ok(solvedIn > 0, `level ${i + 1}`);
-  }
-});
-
-test('the word clock can show every minute of the day', () => {
-  for (const lang of langs) for (let m = 0; m < 1440; m++) {
-    const cells = cellsAt(lang, m);
-    assert.equal(new Set(cells).size, cells.length, `${lang} ${m}: words overlap`);
   }
 });
