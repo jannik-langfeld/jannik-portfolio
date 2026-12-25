@@ -8,9 +8,11 @@ import RobotDemo from '../demos/RobotDemo.astro';
 import DashboardDemo from '../demos/DashboardDemo.astro';
 import CoDriverDemo from '../demos/CoDriverDemo.astro';
 import BoatDemo from '../demos/BoatDemo.astro';
+import TramboardDemo from '../demos/TramboardDemo.astro';
+import GarageDemo from '../demos/GarageDemo.astro';
 import WordclockDemo from '../demos/WordclockDemo.astro';
 type T = { de: string; en: string };
-interface Props { lang: Lang; chapter: { demo: 'pour' | 'smart-raufe' | 'robot' | 'dashboard' | 'co-driver' | 'wordclock' | 'boat'; example: boolean; title: T; intro: T } }
+interface Props { lang: Lang; chapter: { demo: 'pour' | 'smart-raufe' | 'robot' | 'dashboard' | 'co-driver' | 'wordclock' | 'boat' | 'tramboard' | 'garage'; example: boolean; title: T; intro: T } }
 const { lang, chapter } = Astro.props;
 ---
 <section class="section demo" id="demo">
@@ -24,6 +26,8 @@ const { lang, chapter } = Astro.props;
     {chapter.demo === 'dashboard' && <DashboardDemo lang={lang} />}
     {chapter.demo === 'co-driver' && <CoDriverDemo lang={lang} />}
     {chapter.demo === 'boat' && <BoatDemo lang={lang} />}
+    {chapter.demo === 'tramboard' && <TramboardDemo lang={lang} />}
+    {chapter.demo === 'garage' && <GarageDemo lang={lang} />}
     {chapter.demo === 'wordclock' && <WordclockDemo lang={lang} />}
   </div>
   <noscript><p>{t(lang, 'demo.noscript')}</p><style>.demo .controls { display: none !important; }</style></noscript>

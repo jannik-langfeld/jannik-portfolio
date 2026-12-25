@@ -35,7 +35,7 @@ const chapter = z.discriminatedUnion('type', [
   /** Clickable demo from src/components/demos/. example: true = made-up simulation, false = runs the project's original code. */
   z.object({
     type: z.literal('demo'),
-    demo: z.enum(['pour', 'smart-raufe', 'robot', 'dashboard', 'co-driver', 'wordclock', 'boat']),
+    demo: z.enum(['pour', 'smart-raufe', 'robot', 'dashboard', 'co-driver', 'wordclock', 'boat', 'tramboard', 'garage']),
     title: text,
     intro: text,
     example,
