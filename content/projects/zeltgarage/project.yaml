@@ -1,0 +1,32 @@
+order: 8
+status: draft
+title: Zeltgarage
+category: { de: "Bauprojekt", en: "Building project" }
+tagline: { de: "Ein Dach für alles mit Rädern.", en: "A roof for anything on wheels." }
+summary:
+  de: "Die Beschreibung zu diesem Projekt folgt noch."
+  en: "The description of this project is still to come."
+theme: { accent: "#8fd6b4", data: "#ffd08a", glow: "#1f4538" }
+chapters:
+  - type: demo
+    demo: garage
+    example: true
+    title: { de: "Einparken, bitte.", en: "Park it, please." }
+    intro:
+      de: "Zelt auf, Fahrrad raus, Wetter ändern. Alle Funktionen sind frei erfunden, bis hier das Original beschrieben ist."
+      en: "Open the tent, ride out, change the weather. All functions are made up until the original is described here."
+  - type: steps
+    example: true
+    title: { de: "Vom Zelt zur Garage", en: "From tent to garage" }
+    steps:
+      - title: { de: "Der Anlass", en: "The reason" }
+        body: { de: "Hier steht, was die Garage können sollte und warum es keine von der Stange wurde.", en: "This is where I will explain what the garage had to do and why it was not an off-the-shelf one." }
+      - title: { de: "Der Umbau", en: "The build" }
+        body: { de: "Hier zeige ich Aufbau und Technik.", en: "This is where I will show the structure and the technology." }
+      - title: { de: "Der erste Sturm", en: "The first storm" }
+        body: { de: "Hier steht, ob sie noch steht.", en: "This is where you will learn whether it is still standing." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die Zeltgarage von außen", en: "The tent garage from outside" }
+      - { de: "Die Technik im Inneren", en: "The technology inside" }

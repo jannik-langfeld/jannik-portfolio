@@ -1,0 +1,32 @@
+order: 6
+status: draft
+title: Mini-Bahnanzeige
+category: { de: "Elektronik und Software", en: "Electronics and software" }
+tagline: { de: "Der Bahnsteig fürs Regal.", en: "A platform for your shelf." }
+summary:
+  de: "Eine kleine Abfahrtsanzeige für zu Hause."
+  en: "A small departure board for the home."
+theme: { accent: "#ffb224", data: "#8fc7ff", glow: "#43310f" }
+chapters:
+  - type: demo
+    demo: tramboard
+    example: true
+    title: { de: "Nächste Abfahrt.", en: "Next departure." }
+    intro:
+      de: "Linien und Ziele sind hier noch erfunden."
+      en: "Lines and destinations are still made up here."
+  - type: steps
+    example: true
+    title: { de: "Vom Bahnsteig ins Regal", en: "From platform to shelf" }
+    steps:
+      - title: { de: "Die Idee", en: "The idea" }
+        body: { de: "Hier steht, warum ich eine eigene Abfahrtsanzeige haben wollte.", en: "This is where I will explain why I wanted my own departure board." }
+      - title: { de: "Der Bau", en: "The build" }
+        body: { de: "Hier zeige ich, wie Anzeige und Gehäuse entstanden sind.", en: "This is where I will show how the display and the case came together." }
+      - title: { de: "Im Alltag", en: "In daily use" }
+        body: { de: "Hier verrate ich, ob ich seitdem pünktlicher bin.", en: "This is where I will reveal whether it made me more punctual." }
+  - type: gallery
+    title: { de: "Bilder und Videos", en: "Photos and videos" }
+    slots:
+      - { de: "Die Anzeige in Betrieb", en: "The board in operation" }
+      - { de: "Blick ins Gehäuse", en: "A look inside the case" }

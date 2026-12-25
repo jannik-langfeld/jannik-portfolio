@@ -1,0 +1,17 @@
+---
+/** Slot for the departure board demo built from the original code. Placeholder until that is approved. */
+import type { Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const rows = lang === 'de' ? [['1', 'Musterplatz', '2'], ['7', 'Beispielallee', '5'], ['12', 'Endstation Fantasie', '9']] : [['1', 'Sample Square', '2'], ['7', 'Example Avenue', '5'], ['12', 'Imaginary Terminus', '9']];
+---
+<div class="slot">
+  <ul>{rows.map(([line, to, min]) => <li><b>{line}</b><span>{to}</span><span>{min} min</span></li>)}</ul>
+  <p>{lang === 'de' ? 'Bitte zurücktreten: Die Demo fährt in Kürze ein.' : 'Please stand back: the demo is arriving shortly.'}</p>
+</div>
+<style>
+  .slot { padding: clamp(24px, 6vw, 72px) clamp(16px, 4vw, 48px) 24px; background: #0a0b0d; }
+  ul { list-style: none; margin: 0 auto; padding: 18px clamp(14px, 3vw, 30px); max-width: 720px; background: #050505; border: 10px solid #22262c; border-radius: 8px; color: #ffb224; font: 600 clamp(16px, 3.4vw, 30px)/1.7 var(--font-mono); text-shadow: 0 0 12px #ffb22488; }
+  li { display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) auto; gap: 14px; }
+  p { margin: 28px 0 0; text-align: center; font-size: 18px; }
+</style>

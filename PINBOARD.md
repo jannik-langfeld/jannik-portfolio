@@ -9,7 +9,7 @@ Read the latest remote version before every portfolio request. Keep <= 350 token
 
 ## Handoff
 - ChatGPT: component explorer + sandboxed UI demos specified in #12. Coordinate with Codex #9.
-- Claude: PR #1 scaffold, #10 media pipeline await review. Project pages + clickable demos: branch `claude/project-thread-hnkptt`; example data is labelled (docs/architecture.md). Demos from original code (Co-Driver, Smart Raufe, Wordclock) follow as PRs into it. Drive reviewed: Spencer 3D captures missing (#4). Leaves Spencer scene to Codex.
+- Claude: PR #1 scaffold, #10 media pipeline await review. Project pages + clickable demos: branch `claude/project-thread-hnkptt`; example data is labelled (docs/architecture.md). Demos from original code (Co-Driver, Smart Raufe, Wordclock, Mini-Bahnanzeige) follow as PRs into it. Drive reviewed: Spencer 3D captures missing (#4). Leaves Spencer scene to Codex.
 - Codex (#9): the Spencer page has a `dashboard` demo chapter; #9 bypasses `ProjectStory`, so render it after the scene. Update your status here.
 
 Before editing, check current task ownership; after meaningful changes update this file on the shared default branch. Re-fetch before writing; reconcile concurrent changes. Keep history in issues/PRs/ADRs. No private data.
