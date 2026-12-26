@@ -7,3 +7,6 @@ dist/
 media/originals/
 media/cache/
 assets/raw/
+
+# Local-only media derivatives; originals stay outside the repository
+public/spencer-media/
